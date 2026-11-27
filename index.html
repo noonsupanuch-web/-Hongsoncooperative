@@ -2417,11 +2417,19 @@
                             <h2 class="font-cute text-xl font-bold text-primary-theme flex items-center gap-2">
                                 <i class="fa-solid fa-users"></i> จัดการสมาชิกหอพัก (${state.members.length} คน)
                             </h2>
-                            <p class="text-xs text-muted-theme">แอดมินใหญ่เพิ่ม/สร้างรหัส แก้ไข และลบข้อมูลสมาชิกได้</p>
+                            <p class="text-xs text-muted-theme">แอดมินใหญ่เพิ่ม/สร้างรหัส แก้ไข ลบ รวมถึงนำเข้าและส่งออกรายชื่อจำนวนมากได้</p>
                         </div>
-                        <button type="button" onclick="openMemberFormModal()" class="btn-primary px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2">
-                            <i class="fa-solid fa-user-plus"></i> เพิ่มสมาชิกใหม่
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="exportMembersCSV()" class="btn-soft px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-export"></i> ส่งออกรายชื่อ (CSV)
+                            </button>
+                            <button type="button" onclick="openBulkImportMembersModal()" class="btn-soft px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-import"></i> นำเข้าจำนวนมาก
+                            </button>
+                            <button type="button" onclick="openMemberFormModal()" class="btn-primary px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2">
+                                <i class="fa-solid fa-user-plus"></i> เพิ่มสมาชิกใหม่
+                            </button>
+                        </div>
                     </div>
 
                     <input type="text" value="${escapeHtml(memberSearchQuery)}" oninput="memberSearchQuery=this.value; renderCurrentTab()" placeholder="ค้นหารหัสสมาชิก, ชื่อ-นามสกุล, หรือหอพัก..." class="cute-input text-sm">
@@ -2535,6 +2543,361 @@
                     saveState();
                     renderCurrentTab();
                     showToast('ลบสมาชิกเรียบร้อยแล้ว', 'success');
+                }
+            });
+        };
+
+        /* =========================================================
+           13.1 BULK IMPORT & EXPORT MEMBERS (SUPER ADMIN ONLY)
+           ========================================================= */
+        let bulkParsedMembers = [];
+
+        function getMaxMemberSequenceNumber() {
+            let maxNum = 0;
+            state.members.forEach(m => {
+                const match = String(m.code || '').match(/(\d+)$/);
+                if (match) maxNum = Math.max(maxNum, parseInt(match[1], 10));
+            });
+            return maxNum;
+        }
+
+        function parseCsvLine(line) {
+            const cols = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (inQuotes) {
+                    if (ch === '"' && line[i + 1] === '"') {
+                        cur += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        cur += ch;
+                    }
+                } else if (ch === '"') {
+                    inQuotes = true;
+                } else if (ch === ',') {
+                    cols.push(cur.trim());
+                    cur = '';
+                } else {
+                    cur += ch;
+                }
+            }
+            cols.push(cur.trim());
+            return cols;
+        }
+
+        function parseBulkMembersInput(rawText) {
+            const cleaned = String(rawText || '').replace(/^\uFEFF/, '').trim();
+            if (!cleaned) return [];
+
+            const yr = String(currentYearBE()).slice(-2);
+            let nextSeq = getMaxMemberSequenceNumber();
+            const usedCodes = new Set();
+            const parsed = [];
+
+            const pushNormalized = (codeRaw, nameRaw, dormRaw) => {
+                let code = String(codeRaw || '').trim();
+                const name = String(nameRaw || '').trim();
+                const dorm = String(dormRaw || '').trim();
+                if (!name) return;
+
+                let autoCode = false;
+                if (!code) {
+                    do {
+                        nextSeq += 1;
+                        code = `HS${yr}-${String(nextSeq).padStart(3, '0')}`;
+                    } while (usedCodes.has(code.toLowerCase()));
+                    autoCode = true;
+                }
+                const key = code.toLowerCase();
+                if (usedCodes.has(key)) {
+                    const idx = parsed.findIndex(x => x.code.toLowerCase() === key);
+                    if (idx !== -1) parsed[idx] = { code, name, dorm, autoCode };
+                } else {
+                    usedCodes.add(key);
+                    parsed.push({ code, name, dorm, autoCode });
+                }
+            };
+
+            // 1. รองรับไฟล์ JSON (Array ของสมาชิก)
+            if (cleaned.startsWith('[') || cleaned.startsWith('{')) {
+                try {
+                    const json = JSON.parse(cleaned);
+                    const arr = Array.isArray(json) ? json : (Array.isArray(json.members) ? json.members : []);
+                    if (arr.length > 0) {
+                        arr.forEach(item => {
+                            if (item && typeof item === 'object') {
+                                pushNormalized(item.code || item['รหัสสมาชิก'], item.name || item['ชื่อ-นามสกุล'], item.dorm || item['ชั้นเรียน/หอพัก']);
+                            }
+                        });
+                        return parsed;
+                    }
+                } catch (_) {
+                    // หากไม่ใช่ JSON ให้แยกแบบตาราง CSV/TSV ต่อด้านล่าง
+                }
+            }
+
+            // 2. รองรับไฟล์ CSV และข้อความที่ก๊อปปี้จาก Excel / Google Sheets (คั่นด้วย Tab หรือ Comma)
+            const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            lines.forEach((line, idx) => {
+                const cols = line.includes('\t')
+                    ? line.split('\t').map(s => s.trim().replace(/^"|"$/g, ''))
+                    : parseCsvLine(line);
+
+                if (cols.length === 0) return;
+
+                // ข้ามแถวหัวตารางอัตโนมัติ
+                if (idx === 0) {
+                    const joinedHead = cols.join(' ').toLowerCase();
+                    if (joinedHead.includes('รหัสสมาชิก') || joinedHead.includes('ชื่อ-นามสกุล') || (joinedHead.includes('code') && joinedHead.includes('name'))) {
+                        return;
+                    }
+                }
+
+                if (cols.length === 1) {
+                    // กรณีใส่เฉพาะชื่อ-นามสกุลบรรทัดละ 1 คน -> สร้างรหัสสมาชิกให้อัตโนมัติ
+                    pushNormalized('', cols[0], '');
+                } else {
+                    pushNormalized(cols[0], cols[1], cols.slice(2).join(' • '));
+                }
+            });
+
+            return parsed;
+        }
+
+        window.exportMembersCSV = function() {
+            if (!isSuperAdmin()) return;
+            const rows = ['\uFEFFรหัสสมาชิก,ชื่อ-นามสกุล,ชั้นเรียน/หอพัก'];
+            state.members.forEach(m => {
+                rows.push([
+                    `"${String(m.code || '').replace(/"/g, '""')}"`,
+                    `"${String(m.name || '').replace(/"/g, '""')}"`,
+                    `"${String(m.dorm || '').replace(/"/g, '""')}"`
+                ].join(','));
+            });
+            downloadBlobFile(`hongson_coop_members_${todayStr()}.csv`, rows.join('\n'), 'text/csv;charset=utf-8;');
+            showToast(`ส่งออกรายชื่อสมาชิก ${state.members.length} คน เรียบร้อยแล้ว`, 'success');
+        };
+
+        window.downloadMembersTemplateCSV = function() {
+            const yr = String(currentYearBE()).slice(-2);
+            const sample = [
+                '\uFEFFรหัสสมาชิก,ชื่อ-นามสกุล,ชั้นเรียน/หอพัก',
+                `HS${yr}-101,ด.ญ.สมหญิง ใจดี,ม.1/1 • หอพักหญิง 1`,
+                `HS${yr}-102,นายสมชาย รักเรียน,ม.4/2 • หอพักชาย 2`,
+                `,ด.ช.เว้นรหัสไว้ให้ระบบสุ่มให้,ม.2/3 • หอพักชาย 1`
+            ].join('\n');
+            downloadBlobFile('template_members_hongson_coop.csv', sample, 'text/csv;charset=utf-8;');
+            showToast('ดาวน์โหลดไฟล์ตัวอย่าง CSV เรียบร้อยแล้ว', 'info');
+        };
+
+        window.openBulkImportMembersModal = function() {
+            if (!isSuperAdmin()) return;
+            bulkParsedMembers = [];
+            openFormModal('นำเข้ารายชื่อสมาชิกจำนวนมาก', `
+                <div class="space-y-4">
+                    <div class="p-3.5 rounded-2xl bg-soft-theme/50 border border-soft-theme text-xs space-y-2">
+                        <div class="font-bold text-primary-theme flex items-center justify-between gap-2 flex-wrap">
+                            <span><i class="fa-solid fa-circle-info mr-1"></i> รองรับไฟล์ CSV, JSON หรือคัดลอกวางจาก Excel / Google Sheets</span>
+                            <button type="button" onclick="downloadMembersTemplateCSV()" class="px-2.5 py-1 rounded-xl bg-white border border-soft-theme text-primary-theme hover:bg-soft-theme font-bold">
+                                <i class="fa-solid fa-download mr-1"></i> โหลดไฟล์ตัวอย่าง CSV
+                            </button>
+                        </div>
+                        <p class="text-muted-theme leading-relaxed">
+                            เรียงคอลัมน์เป็น: <b>รหัสสมาชิก, ชื่อ-นามสกุล, ชั้นเรียน/หอพัก</b><br>
+                            • หากเว้นช่องรหัสสมาชิกว่างไว้ หรือวางเฉพาะรายชื่อ ระบบจะสร้างรหัสสมาชิกให้อัตโนมัติ<br>
+                            • รองรับไฟล์ CSV ภาษาไทยที่บันทึกจาก Excel โดยตรง (ทั้ง UTF-8 และ Windows-874)
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-muted-theme mb-1">1. เลือกไฟล์รายชื่อ (.csv / .txt / .json)</label>
+                            <input type="file" accept=".csv,.txt,.json" onchange="handleBulkMemberFileUpload(event)" class="cute-input text-xs py-2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-muted-theme mb-1">2. รูปแบบการนำเข้า</label>
+                            <select id="bulk-import-mode" onchange="previewBulkMembers()" class="cute-input text-xs font-bold">
+                                <option value="merge">เพิ่มใหม่ + อัปเดตคนรหัสซ้ำ (แนะนำ)</option>
+                                <option value="skip">เพิ่มเฉพาะรหัสใหม่ (ข้ามรหัสซ้ำ)</option>
+                                <option value="replace">ล้างรายชื่อเดิมทั้งหมดแล้วนำเข้าใหม่</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-muted-theme mb-1">หรือคัดลอกตารางจาก Excel / Google Sheets มาวางที่นี่</label>
+                        <textarea id="bulk-member-textarea" rows="5" oninput="previewBulkMembers()"
+                            placeholder="ตัวอย่าง:&#10;HS69-101,ด.ญ.พิมพ์ใจ น่ารัก,ม.1/1 • หอพักหญิง 1&#10;HS69-102,นายต้นกล้า ขยันเรียน,ม.4/2 • หอพักชาย 2"
+                            class="cute-input text-xs font-mono leading-relaxed"></textarea>
+                    </div>
+
+                    <div id="bulk-member-preview" class="p-3 rounded-2xl bg-slate-50 border border-soft-theme text-xs text-muted-theme text-center">
+                        อัปโหลดไฟล์หรือวางรายชื่อด้านบนเพื่อตรวจสอบตัวอย่างก่อนนำเข้า
+                    </div>
+
+                    <button id="bulk-import-submit-btn" type="button" onclick="confirmBulkImportMembers()" disabled
+                        class="w-full py-3 rounded-2xl btn-primary font-bold text-sm disabled:opacity-50 disabled:pointer-events-none">
+                        <i class="fa-solid fa-file-import mr-1"></i> ยืนยันนำเข้ารายชื่อสมาชิก
+                    </button>
+                </div>
+            `);
+        };
+
+        window.handleBulkMemberFileUpload = function(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+
+            const applyText = (text) => {
+                const ta = document.getElementById('bulk-member-textarea');
+                if (ta) ta.value = text;
+                previewBulkMembers();
+            };
+
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const utf8Text = String(ev.target.result || '');
+                // หากเปิดไฟล์ CSV จาก Excel ภาษาไทยรุ่นเก่าแล้วเจอตัวอักษรเสีย () ให้อ่านใหม่ด้วย windows-874 อัตโนมัติ
+                if (utf8Text.includes('\uFFFD')) {
+                    const thaiReader = new FileReader();
+                    thaiReader.onload = ev2 => applyText(String(ev2.target.result || ''));
+                    thaiReader.readAsText(file, 'windows-874');
+                } else {
+                    applyText(utf8Text);
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+            e.target.value = '';
+        };
+
+        window.previewBulkMembers = function() {
+            const raw = document.getElementById('bulk-member-textarea')?.value || '';
+            const mode = document.getElementById('bulk-import-mode')?.value || 'merge';
+            const previewEl = document.getElementById('bulk-member-preview');
+            const submitBtn = document.getElementById('bulk-import-submit-btn');
+            if (!previewEl || !submitBtn) return;
+
+            bulkParsedMembers = parseBulkMembersInput(raw);
+            if (bulkParsedMembers.length === 0) {
+                previewEl.innerHTML = 'ยังไม่พบรายชื่อที่พร้อมนำเข้า (กรุณาตรวจสอบว่ามีชื่อ-นามสกุลอย่างน้อย 1 รายการ)';
+                submitBtn.disabled = true;
+                return;
+            }
+
+            const existingCodes = new Set(state.members.map(m => String(m.code || '').toLowerCase()));
+            let newCount = 0;
+            let dupCount = 0;
+            bulkParsedMembers.forEach(item => {
+                if (existingCodes.has(item.code.toLowerCase())) dupCount++;
+                else newCount++;
+            });
+
+            const sampleRows = bulkParsedMembers.slice(0, 6);
+            const modeSummary = mode === 'replace'
+                ? `<span class="text-rose-600 font-bold">โหมดแทนที่ทั้งหมด: จะลบรายชื่อเดิม ${state.members.length} คน และแทนด้วย ${bulkParsedMembers.length} คน</span>`
+                : mode === 'skip'
+                    ? `<span class="text-emerald-700 font-bold">เพิ่มใหม่ ${newCount} คน</span> • <span class="text-amber-700 font-bold">ข้ามรหัสซ้ำ ${dupCount} คน</span>`
+                    : `<span class="text-emerald-700 font-bold">เพิ่มใหม่ ${newCount} คน</span> • <span class="text-sky-700 font-bold">อัปเดตข้อมูลรหัสซ้ำ ${dupCount} คน</span>`;
+
+            previewEl.innerHTML = `
+                <div class="text-left space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-1">
+                        <span class="font-bold text-primary-theme">พบรายชื่อทั้งหมด ${bulkParsedMembers.length} คน</span>
+                        <span>${modeSummary}</span>
+                    </div>
+                    <div class="overflow-x-auto bg-white rounded-xl border border-soft-theme">
+                        <table class="w-full text-[11px] text-left">
+                            <thead class="bg-soft-theme/60 text-primary-theme">
+                                <tr>
+                                    <th class="p-2">รหัสสมาชิก</th>
+                                    <th class="p-2">ชื่อ-นามสกุล</th>
+                                    <th class="p-2">ชั้นเรียน / หอพัก</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-pink-100">
+                                ${sampleRows.map(r => `
+                                    <tr>
+                                        <td class="p-2 font-bold text-primary-theme whitespace-nowrap">${escapeHtml(r.code)}${r.autoCode ? ' <span class="text-[9px] px-1 py-0.5 rounded bg-soft-theme">สุ่มอัตโนมัติ</span>' : ''}</td>
+                                        <td class="p-2 font-medium">${escapeHtml(r.name)}</td>
+                                        <td class="p-2 text-muted-theme">${escapeHtml(r.dorm || '-')}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    ${bulkParsedMembers.length > 6 ? `<div class="text-[11px] text-muted-theme text-center">... และอีก ${bulkParsedMembers.length - 6} รายชื่อ</div>` : ''}
+                </div>
+            `;
+            submitBtn.disabled = false;
+        };
+
+        window.confirmBulkImportMembers = function() {
+            if (!isSuperAdmin() || bulkParsedMembers.length === 0) return;
+            const mode = document.getElementById('bulk-import-mode')?.value || 'merge';
+            const modeText = mode === 'replace'
+                ? `ล้างรายชื่อเดิมทั้งหมด (${state.members.length} คน) และนำเข้าใหม่ <b>${bulkParsedMembers.length} คน</b>`
+                : mode === 'skip'
+                    ? `นำเข้าเฉพาะรายชื่อใหม่จากทั้งหมด <b>${bulkParsedMembers.length} คน</b> (ข้ามรหัสซ้ำ)`
+                    : `นำเข้าและอัปเดตรายชื่อสมาชิกทั้งหมด <b>${bulkParsedMembers.length} คน</b>`;
+
+            openConfirmModal({
+                title: 'ยืนยันนำเข้ารายชื่อสมาชิกจำนวนมาก',
+                message: `${modeText}<br>ข้อมูลจะถูกบันทึกออนไลน์ลง Google Sheets ทันที`,
+                okText: 'นำเข้ารายชื่อทันที',
+                icon: 'fa-users-gear',
+                danger: mode === 'replace',
+                onConfirm: () => {
+                    const now = Date.now();
+                    let added = 0;
+                    let updated = 0;
+                    let skipped = 0;
+
+                    if (mode === 'replace') {
+                        state.members = bulkParsedMembers.map((item, idx) => ({
+                            id: `mem_${now}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+                            code: item.code,
+                            name: item.name,
+                            dorm: item.dorm || '',
+                            updatedAt: now
+                        }));
+                        state._forceReplaceAt = now;
+                        added = state.members.length;
+                    } else {
+                        const codeMap = new Map(state.members.map(m => [String(m.code || '').toLowerCase(), m]));
+                        bulkParsedMembers.forEach((item, idx) => {
+                            const key = item.code.toLowerCase();
+                            const existing = codeMap.get(key);
+                            if (existing) {
+                                if (mode === 'merge') {
+                                    existing.name = item.name;
+                                    if (item.dorm) existing.dorm = item.dorm;
+                                    existing.updatedAt = now;
+                                    updated += 1;
+                                } else {
+                                    skipped += 1;
+                                }
+                            } else {
+                                const newMem = {
+                                    id: `mem_${now}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+                                    code: item.code,
+                                    name: item.name,
+                                    dorm: item.dorm || '',
+                                    updatedAt: now
+                                };
+                                state.members.push(newMem);
+                                codeMap.set(key, newMem);
+                                added += 1;
+                            }
+                        });
+                    }
+
+                    saveState();
+                    closeFormModal();
+                    renderCurrentTab();
+                    showToast(`นำเข้าเสร็จสิ้น: เพิ่มใหม่ ${added} คน${updated ? `, อัปเดต ${updated} คน` : ''}${skipped ? `, ข้ามซ้ำ ${skipped} คน` : ''}`, 'success');
                 }
             });
         };
@@ -2883,30 +3246,11 @@
                         </div>
                     </div>
 
-                    <!-- 4. Online Auto-Sync & Backup -->
+                    <!-- 4. Backup & Restore (Google Sheets URL embedded silently in background) -->
                     <div class="cute-card p-4 sm:p-6 space-y-4">
                         <h2 class="font-cute text-lg font-bold text-primary-theme flex items-center gap-2">
-                            <i class="fa-solid fa-cloud"></i> ระบบซิงค์ออนไลน์อัตโนมัติ (Google Sheets) & สำรองข้อมูล
+                            <i class="fa-solid fa-database"></i> สำรองข้อมูล & กู้คืนข้อมูล
                         </h2>
-
-                        <div class="p-3.5 rounded-2xl bg-soft-theme/40 border border-soft-theme space-y-2 text-xs">
-                            <div class="font-bold text-primary-theme">ลิงค์ Google Apps Script ที่เชื่อมต่ออยู่:</div>
-                            <div class="break-all text-muted-theme font-mono bg-white p-2 rounded-xl border border-soft-theme">${escapeHtml(GAS_WEBAPP_URL)}</div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold">ความถี่ซิงค์อัตโนมัติ:</span>
-                                    <select onchange="setAutoSyncInterval(Number(this.value))" class="px-3 py-1.5 rounded-xl border border-soft-theme bg-white font-bold text-xs">
-                                        <option value="3000" ${autoSyncIntervalMs === 3000 ? 'selected' : ''}>ทุก 3 วินาที</option>
-                                        <option value="5000" ${autoSyncIntervalMs === 5000 ? 'selected' : ''}>ทุก 5 วินาที (แนะนำ)</option>
-                                        <option value="10000" ${autoSyncIntervalMs === 10000 ? 'selected' : ''}>ทุก 10 วินาที</option>
-                                        <option value="30000" ${autoSyncIntervalMs === 30000 ? 'selected' : ''}>ทุก 30 วินาที</option>
-                                    </select>
-                                </div>
-                                <button type="button" onclick="openAppsScriptCodeModal()" class="btn-soft px-3.5 py-2 rounded-xl text-xs font-bold">
-                                    <i class="fa-solid fa-code mr-1"></i> ดูโค้ด Code.gs (สำหรับวางใน Apps Script)
-                                </button>
-                            </div>
-                        </div>
 
                         <div class="flex flex-wrap gap-2.5 pt-1">
                             <button type="button" onclick="exportFullJSON()" class="btn-primary px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold">
@@ -3145,18 +3489,6 @@
                     showToast('ลบบัญชีแอดมินเรียบร้อยแล้ว', 'success');
                 }
             });
-        };
-
-        window.openAppsScriptCodeModal = function() {
-            openFormModal('โค้ด Code.gs (สำหรับ Google Apps Script)', `
-                <div class="space-y-3">
-                    <p class="text-xs text-muted-theme">คัดลอกโค้ดด้านล่างไปวางในไฟล์ <b>Code.gs</b> ใน Google Apps Script แล้วกด Deploy เวอร์ชันใหม่</p>
-                    <textarea readonly rows="12" class="cute-input font-mono text-[11px]">${escapeHtml(APPS_SCRIPT_CODE_GS)}</textarea>
-                    <button type="button" onclick="copyTextSafe(APPS_SCRIPT_CODE_GS, 'คัดลอกโค้ด Code.gs แล้ว')" class="w-full py-3 rounded-2xl btn-primary font-bold text-sm">
-                        <i class="fa-regular fa-copy mr-1"></i> คัดลอกโค้ด Code.gs ทั้งหมด
-                    </button>
-                </div>
-            `);
         };
 
         /* =========================================================
