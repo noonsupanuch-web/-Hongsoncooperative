@@ -905,17 +905,17 @@
                 { id: 'cat_4', name: 'เครื่องเขียน', emoji: '✏️', color: '#fbbf24' }
             ],
             products: [
-                { id: 'prd_1', name: 'เลย์รสดั้งเดิม', categoryId: 'cat_1', price: 20, emoji: '🥔' },
-                { id: 'prd_2', name: 'ขนมปังเนยสด', categoryId: 'cat_1', price: 12, emoji: '🥐' },
-                { id: 'prd_3', name: 'ป๊อกกี้ช็อกโกแลต', categoryId: 'cat_1', price: 15, emoji: '🍫' },
-                { id: 'prd_4', name: 'มาม่าคัพต้มยำกุ้ง', categoryId: 'cat_1', price: 16, emoji: '🍜' },
-                { id: 'prd_5', name: 'น้ำดื่มขวดเล็ก', categoryId: 'cat_2', price: 7, emoji: '💧' },
-                { id: 'prd_6', name: 'นมกล่องยูเอชที', categoryId: 'cat_2', price: 13, emoji: '🥛' },
-                { id: 'prd_7', name: 'โอวัลตินกล่อง', categoryId: 'cat_2', price: 15, emoji: '🧋' },
-                { id: 'prd_8', name: 'สบู่ก้อนหอม', categoryId: 'cat_3', price: 15, emoji: '🧼' },
-                { id: 'prd_9', name: 'ยาสีฟันหลอดเล็ก', categoryId: 'cat_3', price: 25, emoji: '🪥' },
-                { id: 'prd_10', name: 'ปากกาลูกลื่นน้ำเงิน', categoryId: 'cat_4', price: 10, emoji: '🖊️' },
-                { id: 'prd_11', name: 'สมุดปกอ่อน', categoryId: 'cat_4', price: 15, emoji: '📓' }
+                { id: 'prd_1', name: 'เลย์รสดั้งเดิม', categoryId: 'cat_1', price: 20, emoji: '🥔', stockLogs: [{ id: 'stk_seed_1', date: daysAgoStr(2), timestamp: Date.now() - 86400000 * 2, term: 'ภาคเรียนที่ 1/2569', qty: 24, cost: 384, note: 'ซื้อเข้าล็อตแรก 2 แพ็ค', recorderUsername: 'seller1', recorderName: 'แอดมินคนขาย 1' }] },
+                { id: 'prd_2', name: 'ขนมปังเนยสด', categoryId: 'cat_1', price: 12, emoji: '🥐', stockLogs: [{ id: 'stk_seed_2', date: daysAgoStr(1), timestamp: Date.now() - 86400000, term: 'ภาคเรียนที่ 1/2569', qty: 20, cost: 180, note: 'รับเข้ารอบเช้า', recorderUsername: 'seller1', recorderName: 'แอดมินคนขาย 1' }] },
+                { id: 'prd_3', name: 'ป๊อกกี้ช็อกโกแลต', categoryId: 'cat_1', price: 15, emoji: '🍫', stockLogs: [{ id: 'stk_seed_3', date: daysAgoStr(2), timestamp: Date.now() - 86400000 * 2, term: 'ภาคเรียนที่ 1/2569', qty: 20, cost: 240, note: 'ซื้อเข้า 2 กล่องใหญ่', recorderUsername: 'seller1', recorderName: 'แอดมินคนขาย 1' }] },
+                { id: 'prd_4', name: 'มาม่าคัพต้มยำกุ้ง', categoryId: 'cat_1', price: 16, emoji: '🍜', stockLogs: [{ id: 'stk_seed_4', date: daysAgoStr(3), timestamp: Date.now() - 86400000 * 3, term: 'ภาคเรียนที่ 1/2569', qty: 30, cost: 390, note: 'ซื้อเข้า 1 ลัง', recorderUsername: 'seller1', recorderName: 'แอดมินคนขาย 1' }] },
+                { id: 'prd_5', name: 'น้ำดื่มขวดเล็ก', categoryId: 'cat_2', price: 7, emoji: '💧', stockLogs: [{ id: 'stk_seed_5', date: daysAgoStr(2), timestamp: Date.now() - 86400000 * 2, term: 'ภาคเรียนที่ 1/2569', qty: 48, cost: 220, note: 'น้ำดื่ม 4 แพ็ค', recorderUsername: 'seller1', recorderName: 'แอดมินคนขาย 1' }] },
+                { id: 'prd_6', name: 'นมกล่องยูเอชที', categoryId: 'cat_2', price: 13, emoji: '🥛', stockLogs: [{ id: 'stk_seed_6', date: daysAgoStr(2), timestamp: Date.now() - 86400000 * 2, term: 'ภาคเรียนที่ 1/2569', qty: 36, cost: 360, note: 'นมกล่อง 1 ลัง', recorderUsername: 'seller1', recorderName: 'แอดมินคนขาย 1' }] },
+                { id: 'prd_7', name: 'โอวัลตินกล่อง', categoryId: 'cat_2', price: 15, emoji: '🧋', stockLogs: [{ id: 'stk_seed_7', date: daysAgoStr(2), timestamp: Date.now() - 86400000 * 2, term: 'ภาคเรียนที่ 1/2569', qty: 24, cost: 288, note: 'ซื้อเข้า 2 แพ็ค', recorderUsername: 'seller1', recorderName: 'แอดมินคนขาย 1' }] },
+                { id: 'prd_8', name: 'สบู่ก้อนหอม', categoryId: 'cat_3', price: 15, emoji: '🧼', stockLogs: [{ id: 'stk_seed_8', date: daysAgoStr(4), timestamp: Date.now() - 86400000 * 4, term: 'ภาคเรียนที่ 1/2569', qty: 12, cost: 132, note: 'สบู่ 1 โหล', recorderUsername: 'seller1', recorderName: 'แอดมินคนขาย 1' }] },
+                { id: 'prd_9', name: 'ยาสีฟันหลอดเล็ก', categoryId: 'cat_3', price: 25, emoji: '🪥', stockLogs: [{ id: 'stk_seed_9', date: daysAgoStr(4), timestamp: Date.now() - 86400000 * 4, term: 'ภาคเรียนที่ 1/2569', qty: 12, cost: 240, note: 'ยาสีฟัน 1 โหล', recorderUsername: 'seller1', recorderName: 'แอดมินคนขาย 1' }] },
+                { id: 'prd_10', name: 'ปากกาลูกลื่นน้ำเงิน', categoryId: 'cat_4', price: 10, emoji: '🖊️', stockLogs: [{ id: 'stk_seed_10', date: daysAgoStr(5), timestamp: Date.now() - 86400000 * 5, term: 'ภาคเรียนที่ 1/2569', qty: 25, cost: 175, note: 'ปากกา 1 กล่อง', recorderUsername: 'seller1', recorderName: 'แอดมินคนขาย 1' }] },
+                { id: 'prd_11', name: 'สมุดปกอ่อน', categoryId: 'cat_4', price: 15, emoji: '📓', stockLogs: [{ id: 'stk_seed_11', date: daysAgoStr(5), timestamp: Date.now() - 86400000 * 5, term: 'ภาคเรียนที่ 1/2569', qty: 20, cost: 220, note: 'สมุด 2 แพ็ค', recorderUsername: 'seller1', recorderName: 'แอดมินคนขาย 1' }] }
             ],
             sales: [
                 {
@@ -1037,7 +1037,10 @@
                 admins: Array.isArray(parsed?.admins) ? parsed.admins : clone(DEFAULT_STATE.admins),
                 members: Array.isArray(parsed?.members) ? parsed.members : clone(DEFAULT_STATE.members),
                 categories: Array.isArray(parsed?.categories) ? parsed.categories : clone(DEFAULT_STATE.categories),
-                products: Array.isArray(parsed?.products) ? parsed.products : clone(DEFAULT_STATE.products),
+                products: (Array.isArray(parsed?.products) ? parsed.products : clone(DEFAULT_STATE.products)).map(p => ({
+                    ...p,
+                    stockLogs: Array.isArray(p?.stockLogs) ? p.stockLogs : []
+                })),
                 sales: Array.isArray(parsed?.sales) ? parsed.sales : clone(DEFAULT_STATE.sales),
                 archives: Array.isArray(parsed?.archives) ? parsed.archives : clone(DEFAULT_STATE.archives)
             };
@@ -1430,6 +1433,11 @@
         let memberSearchQuery = '';
         let productCategoryFilter = 'all';
 
+        // Stock Management Filter State
+        let stockSearchQuery = '';
+        let stockCategoryFilter = 'all';
+        let stockStatusFilter = 'all'; // all | low | out | in
+
         // Draft Theme Preview State (Super Admin Studio)
         let draftThemeId = null;
         let draftCustomPrimary = null;
@@ -1550,15 +1558,17 @@
             if (isSuperAdmin()) {
                 return [
                     { id: 'pos', label: 'บันทึกการขาย', shortLabel: 'ขายของ', icon: 'fa-basket-shopping' },
+                    { id: 'stock', label: 'สต๊อกสินค้า', shortLabel: 'สต๊อก', icon: 'fa-warehouse' },
                     { id: 'reports', label: 'สรุปรายรับ', shortLabel: 'รายรับ', icon: 'fa-chart-pie' },
                     { id: 'members', label: 'สมาชิกหอพัก', shortLabel: 'สมาชิก', icon: 'fa-users' },
                     { id: 'products', label: 'สินค้า/ประเภท', shortLabel: 'สินค้า', icon: 'fa-boxes-stacked' },
                     { id: 'settings', label: 'ตั้งค่า & ธีม', shortLabel: 'ตั้งค่า', icon: 'fa-sliders' }
                 ];
             }
-            // แอดมินคนขาย: เข้าได้เฉพาะบันทึกการขาย + ดูยอดขายรายวันของตัวเองเท่านั้น
+            // แอดมินรอง (คนขาย): บันทึกการขาย + กรอก/ดูสต๊อกสินค้า + ดูยอดขายรายวันของตัวเองเท่านั้น
             return [
                 { id: 'pos', label: 'บันทึกการขาย', shortLabel: 'บันทึกขาย', icon: 'fa-basket-shopping' },
+                { id: 'stock', label: 'สต๊อกสินค้า', shortLabel: 'สต๊อก', icon: 'fa-warehouse' },
                 { id: 'mysales', label: 'ยอดขายของฉันวันนี้', shortLabel: 'ยอดขายฉัน', icon: 'fa-receipt' }
             ];
         }
@@ -1575,7 +1585,7 @@
 
             document.getElementById('mobile-nav').innerHTML = items.map(item => `
                 <button type="button" onclick="switchTab('${item.id}')"
-                    class="flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[11px] font-bold transition ${currentTab === item.id ? 'mobile-nav-active' : 'text-muted-theme'}">
+                    class="flex-1 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-[10px] sm:text-[11px] font-bold transition ${currentTab === item.id ? 'mobile-nav-active' : 'text-muted-theme'}">
                     <i class="fa-solid ${item.icon} text-base mb-0.5"></i>
                     <span class="truncate max-w-full">${item.shortLabel}</span>
                 </button>
@@ -1626,7 +1636,7 @@
 
             document.getElementById('sidebar-user-avatar').textContent = isSuperAdmin() ? '👑' : '🛍️';
             document.getElementById('sidebar-user-name').textContent = currentUser.name;
-            document.getElementById('sidebar-user-role').textContent = isSuperAdmin() ? 'แอดมินใหญ่ (สิทธิ์เต็ม)' : 'แอดมินคนขาย';
+            document.getElementById('sidebar-user-role').textContent = isSuperAdmin() ? 'แอดมินใหญ่ (สิทธิ์เต็ม)' : 'แอดมินรอง (คนขาย/สต๊อก)';
 
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
@@ -1663,6 +1673,7 @@
             if (!container || !currentUser) return;
 
             if (currentTab === 'pos') renderPOSPage(container);
+            else if (currentTab === 'stock') renderStockPage(container);
             else if (currentTab === 'mysales') renderMySalesPage(container);
             else if (currentTab === 'reports' && isSuperAdmin()) renderReportsPage(container);
             else if (currentTab === 'members' && isSuperAdmin()) renderMembersPage(container);
@@ -1751,6 +1762,13 @@
                                     ? '<div class="col-span-full text-center py-8 text-sm text-muted-theme">ยังไม่มีสินค้าในหมวดหมู่นี้</div>'
                                     : filteredProducts.map(p => {
                                         const cat = getCategoryById(p.categoryId);
+                                        const st = getProductStockStats(p);
+                                        const stockBadgeClass = st.boughtQty === 0
+                                            ? 'bg-slate-100 text-slate-500'
+                                            : (st.remainingQty <= 0 ? 'bg-rose-100 text-rose-600' : (st.remainingQty <= 5 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'));
+                                        const stockLabel = st.boughtQty === 0
+                                            ? 'ยังไม่ลงสต๊อก'
+                                            : (st.remainingQty <= 0 ? `หมด (${st.remainingQty})` : `เหลือ ${formatMoney(st.remainingQty)}`);
                                         return `
                                             <button type="button" onclick="addProductToCart('${escapeHtml(p.id)}')"
                                                 class="p-3 rounded-2xl bg-soft-theme/30 hover:bg-soft-theme border-2 border-soft-theme text-left transition active:scale-95 flex flex-col justify-between gap-1.5">
@@ -1759,7 +1777,10 @@
                                                     <span class="text-[10px] px-2 py-0.5 rounded-full bg-white text-muted-theme font-semibold truncate max-w-[85px]">${escapeHtml(cat.name)}</span>
                                                 </div>
                                                 <div class="font-bold text-xs sm:text-sm leading-snug line-clamp-2">${escapeHtml(p.name)}</div>
-                                                <div class="font-cute font-bold text-sm sm:text-base text-primary-theme">${formatMoney(p.price)} ฿</div>
+                                                <div class="flex items-center justify-between gap-1 pt-0.5">
+                                                    <span class="font-cute font-bold text-sm sm:text-base text-primary-theme">${formatMoney(p.price)} ฿</span>
+                                                    <span class="text-[10px] px-1.5 py-0.5 rounded-full font-bold ${stockBadgeClass}">${stockLabel}</span>
+                                                </div>
                                             </button>
                                         `;
                                     }).join('')}
@@ -1956,6 +1977,569 @@
                     showToast('บันทึกการขายเรียบร้อยแล้ว', 'success');
                 }
             });
+        };
+
+        /* =========================================================
+           9.5. STOCK MANAGEMENT PAGE (แอดมินรอง & แอดมินใหญ่)
+           ========================================================= */
+        function getProductStockStats(product) {
+            const curTerm = state.settings.currentTerm;
+            const logs = (product.stockLogs || []).filter(l => !l.term || l.term === curTerm);
+            const boughtQty = logs.reduce((sum, l) => sum + Number(l.qty || 0), 0);
+            const boughtCost = logs.reduce((sum, l) => sum + Number(l.cost || 0), 0);
+
+            let soldQty = 0;
+            (state.sales || []).forEach(tx => {
+                if (tx.term && tx.term !== curTerm) return;
+                (tx.items || []).forEach(it => {
+                    if (it.productId === product.id) {
+                        soldQty += Number(it.qty || 0);
+                    }
+                });
+            });
+
+            const remainingQty = boughtQty - soldQty;
+            return { boughtQty, boughtCost, soldQty, remainingQty, logs };
+        }
+
+        function getAllCurrentTermStockLogs() {
+            const curTerm = state.settings.currentTerm;
+            const rows = [];
+            (state.products || []).forEach(p => {
+                const cat = getCategoryById(p.categoryId);
+                (p.stockLogs || []).forEach(log => {
+                    if (log.term && log.term !== curTerm) return;
+                    rows.push({
+                        ...log,
+                        productId: p.id,
+                        productName: p.name,
+                        productEmoji: p.emoji || cat.emoji || '🛍️',
+                        categoryName: cat.name
+                    });
+                });
+            });
+            return rows.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.timestamp || 0) - Number(a.timestamp || 0)));
+        }
+
+        function renderStockPage(container) {
+            const allRows = state.products.map(p => {
+                const cat = getCategoryById(p.categoryId);
+                const stats = getProductStockStats(p);
+                return { product: p, cat, ...stats };
+            });
+
+            const totalBought = allRows.reduce((s, r) => s + r.boughtQty, 0);
+            const totalSold = allRows.reduce((s, r) => s + r.soldQty, 0);
+            const totalRemaining = allRows.reduce((s, r) => s + r.remainingQty, 0);
+            const lowCount = allRows.filter(r => r.boughtQty > 0 && r.remainingQty > 0 && r.remainingQty <= 5).length;
+            const outCount = allRows.filter(r => r.boughtQty > 0 && r.remainingQty <= 0).length;
+
+            const filteredRows = allRows.filter(r => {
+                if (stockCategoryFilter !== 'all' && r.product.categoryId !== stockCategoryFilter) return false;
+                if (stockSearchQuery) {
+                    const q = stockSearchQuery.toLowerCase();
+                    if (!r.product.name.toLowerCase().includes(q) && !r.cat.name.toLowerCase().includes(q)) return false;
+                }
+                if (stockStatusFilter === 'low') return r.boughtQty > 0 && r.remainingQty > 0 && r.remainingQty <= 5;
+                if (stockStatusFilter === 'out') return r.remainingQty <= 0;
+                if (stockStatusFilter === 'in') return r.remainingQty > 0;
+                return true;
+            });
+
+            const recentLogs = getAllCurrentTermStockLogs();
+
+            container.innerHTML = `
+                <div class="space-y-5">
+                    <!-- Main Stock Summary Card -->
+                    <div class="cute-card p-4 sm:p-6 space-y-5">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h2 class="font-cute text-xl font-bold text-primary-theme flex items-center gap-2">
+                                    <i class="fa-solid fa-warehouse"></i> สต๊อกสินค้าสหกรณ์หอพัก
+                                </h2>
+                                <p class="text-xs text-muted-theme mt-0.5">
+                                    บันทึกของที่ซื้อมาไว้ในสหกรณ์ ตรวจสอบยอดซื้อมา ขายไป (ตัดยอดอัตโนมัติจากการขาย) และคงเหลือ • <b class="text-primary-theme">${escapeHtml(state.settings.currentTerm)}</b>
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="openStockInModal()" class="btn-primary px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-box-open"></i> บันทึกซื้อของเข้าสต๊อก
+                                </button>
+                                <button type="button" onclick="openQuickNewProductStockModal()" class="btn-soft px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> เพิ่มสินค้าใหม่เข้าสต๊อก
+                                </button>
+                                ${isSuperAdmin() ? `
+                                    <button type="button" onclick="exportStockCSV()" class="btn-soft px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5">
+                                        <i class="fa-solid fa-file-csv"></i> ส่งออกสต๊อก
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <!-- KPI Summary Cards (Quantities) -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div class="p-4 rounded-2xl bg-white border-2 border-soft-theme">
+                                <div class="text-xs font-bold text-muted-theme">สินค้าในสหกรณ์</div>
+                                <div class="font-cute text-2xl font-bold mt-1">${state.products.length} รายการ</div>
+                                ${lowCount + outCount > 0 ? `<div class="text-[11px] text-rose-600 font-bold mt-0.5">ใกล้หมด ${lowCount} • หมด ${outCount}</div>` : '<div class="text-[11px] text-emerald-600 font-bold mt-0.5">สต๊อกพร้อมขาย</div>'}
+                            </div>
+                            <div class="p-4 rounded-2xl bg-sky-50/70 border-2 border-sky-200">
+                                <div class="text-xs font-bold text-sky-700">ซื้อมาทั้งหมด</div>
+                                <div class="font-cute text-2xl sm:text-3xl font-bold text-sky-700 mt-1">${formatMoney(totalBought)} <span class="text-sm font-normal">ชิ้น</span></div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-amber-50/70 border-2 border-amber-200">
+                                <div class="text-xs font-bold text-amber-700">ขายไปแล้ว</div>
+                                <div class="font-cute text-2xl sm:text-3xl font-bold text-amber-700 mt-1">${formatMoney(totalSold)} <span class="text-sm font-normal">ชิ้น</span></div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-soft-theme/60 border-2 border-soft-theme">
+                                <div class="text-xs font-bold text-muted-theme">คงเหลือในสหกรณ์</div>
+                                <div class="font-cute text-2xl sm:text-3xl font-bold text-primary-theme mt-1">${formatMoney(totalRemaining)} <span class="text-sm font-normal">ชิ้น</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <input type="text" value="${escapeHtml(stockSearchQuery)}" oninput="stockSearchQuery=this.value; renderCurrentTab()" placeholder="ค้นหาชื่อสินค้าหรือประเภทสินค้า..." class="cute-input text-sm">
+                            </div>
+                            <div>
+                                <select onchange="stockStatusFilter=this.value; renderCurrentTab()" class="cute-input text-sm font-bold">
+                                    <option value="all" ${stockStatusFilter === 'all' ? 'selected' : ''}>แสดงทุกสถานะสต๊อก</option>
+                                    <option value="in" ${stockStatusFilter === 'in' ? 'selected' : ''}>มีสินค้าพร้อมขาย (&gt; 0 ชิ้น)</option>
+                                    <option value="low" ${stockStatusFilter === 'low' ? 'selected' : ''}>ใกล้หมด (1 - 5 ชิ้น)</option>
+                                    <option value="out" ${stockStatusFilter === 'out' ? 'selected' : ''}>หมดสต๊อก / ยังไม่เติม (≤ 0 ชิ้น)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="stockCategoryFilter='all'; renderCurrentTab()" class="px-3 py-1.5 rounded-full text-xs font-bold ${stockCategoryFilter === 'all' ? 'btn-primary' : 'btn-soft'}">ทั้งหมด (${state.products.length})</button>
+                            ${state.categories.map(c => `
+                                <button type="button" onclick="stockCategoryFilter='${escapeHtml(c.id)}'; renderCurrentTab()" class="px-3 py-1.5 rounded-full text-xs font-bold ${stockCategoryFilter === c.id ? 'btn-primary' : 'btn-soft'}">${escapeHtml(c.emoji || '📦')} ${escapeHtml(c.name)}</button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Stock Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-soft-theme/60 text-primary-theme">
+                                        <th class="p-3 rounded-l-xl font-bold">รายการสินค้า</th>
+                                        <th class="p-3 font-bold text-center">ซื้อมา</th>
+                                        <th class="p-3 font-bold text-center">ขายไป</th>
+                                        <th class="p-3 font-bold text-center">คงเหลือ</th>
+                                        <th class="p-3 rounded-r-xl font-bold text-center">จัดการสต๊อก</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-pink-100">
+                                    ${filteredRows.length === 0
+                                        ? '<tr><td colspan="5" class="py-10 text-center text-muted-theme">ไม่พบรายการสินค้าตามเงื่อนไขที่เลือก</td></tr>'
+                                        : filteredRows.map(r => {
+                                            let remBadge = '';
+                                            if (r.boughtQty === 0 && r.soldQty === 0) {
+                                                remBadge = '<span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">ยังไม่ลงสต๊อก</span>';
+                                            } else if (r.remainingQty <= 0) {
+                                                remBadge = `<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-600 font-bold text-xs">หมด (${formatMoney(r.remainingQty)} ชิ้น)</span>`;
+                                            } else if (r.remainingQty <= 5) {
+                                                remBadge = `<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 font-bold text-xs">ใกล้หมด (${formatMoney(r.remainingQty)} ชิ้น)</span>`;
+                                            } else {
+                                                remBadge = `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">เหลือ ${formatMoney(r.remainingQty)} ชิ้น</span>`;
+                                            }
+                                            return `
+                                                <tr class="hover:bg-soft-theme/20">
+                                                    <td class="p-3">
+                                                        <div class="font-bold text-xs sm:text-sm">${escapeHtml(r.product.emoji || r.cat.emoji || '🛍️')} ${escapeHtml(r.product.name)}</div>
+                                                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                                            <span class="px-2 py-0.5 rounded-full bg-soft-theme text-primary-theme text-[10px] font-bold">${escapeHtml(r.cat.name)}</span>
+                                                            <span class="text-[11px] text-muted-theme">ราคาขาย ${formatMoney(r.product.price)} ฿</span>
+                                                            ${r.boughtCost > 0 ? `<span class="text-[11px] text-sky-700 font-medium">• ต้นทุนซื้อเข้ารวม ${formatMoney(r.boughtCost)} ฿</span>` : ''}
+                                                        </div>
+                                                    </td>
+                                                    <td class="p-3 text-center whitespace-nowrap">
+                                                        <span class="font-cute font-bold text-sky-700 text-base">${formatMoney(r.boughtQty)}</span>
+                                                        <span class="text-[11px] text-muted-theme block">ชิ้น (${r.logs.length} ครั้ง)</span>
+                                                    </td>
+                                                    <td class="p-3 text-center whitespace-nowrap">
+                                                        <span class="font-cute font-bold text-amber-700 text-base">${formatMoney(r.soldQty)}</span>
+                                                        <span class="text-[11px] text-muted-theme block">ชิ้น</span>
+                                                    </td>
+                                                    <td class="p-3 text-center whitespace-nowrap">${remBadge}</td>
+                                                    <td class="p-3 text-center whitespace-nowrap">
+                                                        <button type="button" onclick="openStockInModal('${escapeHtml(r.product.id)}')" class="btn-primary px-3 py-1.5 rounded-xl text-xs font-bold mr-1">
+                                                            <i class="fa-solid fa-plus mr-0.5"></i> เติมของ
+                                                        </button>
+                                                        <button type="button" onclick="openProductStockHistoryModal('${escapeHtml(r.product.id)}')" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-bold">
+                                                            ประวัติ
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            `;
+                                        }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Stock-In Purchase Logs Card -->
+                    <div class="cute-card p-4 sm:p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-cute text-lg font-bold text-primary-theme flex items-center gap-2">
+                                    <i class="fa-solid fa-clipboard-list"></i> ประวัติการซื้อของเข้าสหกรณ์ (${recentLogs.length} รายการ)
+                                </h3>
+                                <p class="text-xs text-muted-theme">สามารถตรวจสอบ แก้ไข หรือลบรายการที่บันทึกซื้อเข้าได้ทันที</p>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-soft-theme/60 text-primary-theme">
+                                        <th class="p-3 rounded-l-xl font-bold">วันที่ซื้อเข้า</th>
+                                        <th class="p-3 font-bold">รายการสินค้า</th>
+                                        <th class="p-3 font-bold text-center">จำนวนที่ซื้อมา</th>
+                                        <th class="p-3 font-bold text-right">ราคาซื้อรวม (ทุน)</th>
+                                        <th class="p-3 font-bold">หมายเหตุ / ผู้บันทึก</th>
+                                        <th class="p-3 rounded-r-xl font-bold text-center">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-pink-100">
+                                    ${recentLogs.length === 0
+                                        ? '<tr><td colspan="6" class="py-10 text-center text-muted-theme">ยังไม่มีประวัติการซื้อของเข้าสต๊อกในภาคเรียนนี้ กดปุ่ม "บันทึกซื้อของเข้าสต๊อก" ด้านบนเพื่อเริ่มต้น</td></tr>'
+                                        : recentLogs.map(log => `
+                                            <tr class="hover:bg-soft-theme/20">
+                                                <td class="p-3 whitespace-nowrap">
+                                                    <div class="font-bold text-xs">${formatThaiDate(log.date)}</div>
+                                                    <div class="text-[11px] text-muted-theme">${formatThaiTime(log.timestamp)}</div>
+                                                </td>
+                                                <td class="p-3">
+                                                    <div class="font-bold text-xs sm:text-sm">${escapeHtml(log.productEmoji)} ${escapeHtml(log.productName)}</div>
+                                                    <div class="text-[11px] text-muted-theme">${escapeHtml(log.categoryName)}</div>
+                                                </td>
+                                                <td class="p-3 text-center whitespace-nowrap">
+                                                    <span class="px-2.5 py-1 rounded-full font-cute font-bold text-xs ${Number(log.qty) >= 0 ? 'bg-sky-100 text-sky-700' : 'bg-rose-100 text-rose-600'}">
+                                                        ${Number(log.qty) >= 0 ? '+' : ''}${formatMoney(log.qty)} ชิ้น
+                                                    </span>
+                                                </td>
+                                                <td class="p-3 text-right whitespace-nowrap text-xs font-bold text-muted-theme">
+                                                    ${Number(log.cost) > 0 ? `${formatMoney(log.cost)} ฿` : '-'}
+                                                </td>
+                                                <td class="p-3">
+                                                    <div class="text-xs">${escapeHtml(log.note || '-')}</div>
+                                                    <div class="text-[11px] text-muted-theme">บันทึกโดย: ${escapeHtml(log.recorderName || log.recorderUsername || '-')}</div>
+                                                </td>
+                                                <td class="p-3 text-center whitespace-nowrap">
+                                                    <button type="button" onclick="openStockInModal('${escapeHtml(log.productId)}', '${escapeHtml(log.id)}')" class="btn-soft px-2.5 py-1 rounded-xl text-xs font-bold mr-1">แก้</button>
+                                                    <button type="button" onclick="confirmDeleteStockLog('${escapeHtml(log.productId)}', '${escapeHtml(log.id)}')" class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100">ลบ</button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.openStockInModal = function(preselectProductId = '', editLogId = '') {
+            if (state.products.length === 0) {
+                openQuickNewProductStockModal();
+                return;
+            }
+            const targetProduct = preselectProductId ? state.products.find(p => p.id === preselectProductId) : state.products[0];
+            const existingLog = (editLogId && targetProduct)
+                ? (targetProduct.stockLogs || []).find(l => l.id === editLogId)
+                : null;
+
+            openFormModal(existingLog ? 'แก้ไขรายการซื้อของเข้าสต๊อก' : 'บันทึกซื้อของเข้าสต๊อก', `
+                <form onsubmit="confirmSaveStockLog(event, '${existingLog ? escapeHtml(targetProduct.id) : ''}', '${existingLog ? escapeHtml(existingLog.id) : ''}')" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-muted-theme mb-1">เลือกสินค้าที่ซื้อมา</label>
+                        <select id="stk-product-id" ${existingLog ? 'disabled' : ''} class="cute-input text-sm font-medium">
+                            ${state.products.map(p => {
+                                const cat = getCategoryById(p.categoryId);
+                                const st = getProductStockStats(p);
+                                return `<option value="${escapeHtml(p.id)}" ${targetProduct && p.id === targetProduct.id ? 'selected' : ''}>${escapeHtml(p.emoji || cat.emoji || '🛍️')} ${escapeHtml(p.name)} (${escapeHtml(cat.name)} • คงเหลือ ${formatMoney(st.remainingQty)} ชิ้น)</option>`;
+                            }).join('')}
+                        </select>
+                        ${!existingLog ? `<button type="button" onclick="openQuickNewProductStockModal()" class="mt-1.5 text-xs font-bold text-primary-theme hover:underline">+ ไม่มีสินค้านี้ในรายการ? คลิกเพื่อเพิ่มสินค้าใหม่</button>` : ''}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-muted-theme mb-1">วันที่ซื้อเข้า</label>
+                            <input id="stk-date" type="date" required value="${escapeHtml(existingLog ? existingLog.date : todayStr())}" class="cute-input text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-muted-theme mb-1">จำนวนที่ซื้อมา (ชิ้น)</label>
+                            <input id="stk-qty" type="number" required step="1" min="1" value="${existingLog ? existingLog.qty : ''}" placeholder="เช่น 24" class="cute-input text-sm font-bold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-muted-theme mb-1">ราคาที่ซื้อมาทั้งหมด / ต้นทุนรวม (บาท - ไม่บังคับ)</label>
+                        <input id="stk-cost" type="number" min="0" step="0.5" value="${existingLog && Number(existingLog.cost) > 0 ? existingLog.cost : ''}" placeholder="เช่น 240 (เว้นว่างได้)" class="cute-input text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-muted-theme mb-1">หมายเหตุ (เช่น แหล่งที่ซื้อ / จำนวนแพ็ค)</label>
+                        <input id="stk-note" type="text" value="${escapeHtml(existingLog ? (existingLog.note || '') : '')}" placeholder="เช่น ซื้อจากแม็คโคร 2 แพ็ค" class="cute-input text-sm">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-2xl btn-primary font-bold text-sm">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> ${existingLog ? 'บันทึกการแก้ไขสต๊อก' : 'ยืนยันเพิ่มสต๊อกสินค้า'}
+                    </button>
+                </form>
+            `);
+        };
+
+        window.confirmSaveStockLog = function(e, editProductId, editLogId) {
+            e.preventDefault();
+            const productId = editProductId || document.getElementById('stk-product-id').value;
+            const date = document.getElementById('stk-date').value || todayStr();
+            const qty = Number(document.getElementById('stk-qty').value);
+            const cost = Math.max(0, Number(document.getElementById('stk-cost').value || 0));
+            const note = document.getElementById('stk-note').value.trim();
+
+            const product = state.products.find(p => p.id === productId);
+            if (!product) {
+                showToast('ไม่พบรายการสินค้าที่เลือก', 'error');
+                return;
+            }
+            if (!Number.isFinite(qty) || qty <= 0) {
+                showToast('กรุณากรอกจำนวนที่ซื้อมาให้มากกว่า 0', 'error');
+                return;
+            }
+
+            openConfirmModal({
+                title: editLogId ? 'ยืนยันแก้ไขข้อมูลสต๊อก' : 'ยืนยันบันทึกซื้อของเข้าสต๊อก',
+                message: `สินค้า: <b>${escapeHtml(product.name)}</b><br>วันที่: <b>${formatThaiDate(date)}</b><br>จำนวนที่ซื้อมา: <b class="text-primary-theme text-base">+${formatMoney(qty)} ชิ้น</b>${cost > 0 ? `<br>ราคาซื้อรวม: <b>${formatMoney(cost)} บาท</b>` : ''}`,
+                okText: 'บันทึกสต๊อก',
+                icon: 'fa-warehouse',
+                onConfirm: () => {
+                    const now = Date.now();
+                    if (!Array.isArray(product.stockLogs)) product.stockLogs = [];
+                    if (editLogId) {
+                        const target = product.stockLogs.find(l => l.id === editLogId);
+                        if (target) {
+                            target.date = date;
+                            target.qty = qty;
+                            target.cost = cost;
+                            target.note = note;
+                            target.updatedAt = now;
+                        }
+                    } else {
+                        product.stockLogs.unshift({
+                            id: generateId('stk'),
+                            date,
+                            timestamp: now,
+                            updatedAt: now,
+                            term: state.settings.currentTerm,
+                            qty,
+                            cost,
+                            note,
+                            recorderUsername: currentUser.username,
+                            recorderName: currentUser.name
+                        });
+                    }
+                    product.updatedAt = now;
+                    saveState();
+                    closeFormModal();
+                    renderCurrentTab();
+                    showToast(editLogId ? 'แก้ไขข้อมูลสต๊อกเรียบร้อยแล้ว' : 'บันทึกซื้อของเข้าสต๊อกเรียบร้อยแล้ว', 'success');
+                }
+            });
+        };
+
+        window.confirmDeleteStockLog = function(productId, logId) {
+            const product = state.products.find(p => p.id === productId);
+            if (!product) return;
+            const log = (product.stockLogs || []).find(l => l.id === logId);
+            if (!log) return;
+
+            openConfirmModal({
+                title: 'ยืนยันลบรายการสต๊อก',
+                message: `ต้องการลบรายการซื้อเข้า <b>${escapeHtml(product.name)}</b> จำนวน <b>${formatMoney(log.qty)} ชิ้น</b> (วันที่ ${formatThaiDate(log.date)}) ใช่หรือไม่?`,
+                okText: 'ลบรายการ',
+                icon: 'fa-trash-can',
+                danger: true,
+                onConfirm: () => {
+                    product.stockLogs = (product.stockLogs || []).filter(l => l.id !== logId);
+                    product.updatedAt = Date.now();
+                    saveState();
+                    renderCurrentTab();
+                    showToast('ลบรายการสต๊อกเรียบร้อยแล้ว', 'success');
+                }
+            });
+        };
+
+        window.openQuickNewProductStockModal = function() {
+            openFormModal('เพิ่มสินค้าใหม่พร้อมลงสต๊อก', `
+                <form onsubmit="confirmSaveQuickNewProductStock(event)" class="space-y-3.5">
+                    <div class="p-3 rounded-2xl bg-soft-theme/50 text-xs text-muted-theme">
+                        ใช้สำหรับกรณีซื้อสินค้าชนิดใหม่เข้ามาขายในสหกรณ์ ระบบจะเพิ่มสินค้าให้พร้อมขายหน้าร้านและบันทึกจำนวนสต๊อกให้อัตโนมัติ
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-muted-theme mb-1">ชื่อสินค้าใหม่</label>
+                        <input id="qstk-name" type="text" required placeholder="เช่น เยลลี่ผลไม้, โค้กกระป๋อง" class="cute-input text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-muted-theme mb-1">ประเภทสินค้า</label>
+                            <select id="qstk-cat" class="cute-input text-sm">
+                                ${state.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.emoji || '📦')} ${escapeHtml(c.name)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-muted-theme mb-1">ราคาขายต่อชิ้น (บาท)</label>
+                            <input id="qstk-price" type="number" min="1" step="0.5" required placeholder="15" class="cute-input text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-muted-theme mb-1">วันที่ซื้อเข้า</label>
+                            <input id="qstk-date" type="date" required value="${todayStr()}" class="cute-input text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-muted-theme mb-1">จำนวนที่ซื้อมา (ชิ้น)</label>
+                            <input id="qstk-qty" type="number" min="1" step="1" required placeholder="24" class="cute-input text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-muted-theme mb-1">ทุนรวม (บาท)</label>
+                            <input id="qstk-cost" type="number" min="0" step="0.5" placeholder="ไม่บังคับ" class="cute-input text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-muted-theme mb-1">อีโมจิ</label>
+                            <input id="qstk-emoji" type="text" value="🛍️" class="cute-input text-sm text-center">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-bold text-muted-theme mb-1">หมายเหตุ</label>
+                            <input id="qstk-note" type="text" placeholder="เช่น ซื้อมา 2 แพ็ค" class="cute-input text-sm">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-2xl btn-primary font-bold text-sm">
+                        <i class="fa-solid fa-plus mr-1"></i> ยืนยันเพิ่มสินค้าและลงสต๊อก
+                    </button>
+                </form>
+            `);
+        };
+
+        window.confirmSaveQuickNewProductStock = function(e) {
+            e.preventDefault();
+            const name = document.getElementById('qstk-name').value.trim();
+            const categoryId = document.getElementById('qstk-cat').value;
+            const price = Number(document.getElementById('qstk-price').value);
+            const date = document.getElementById('qstk-date').value || todayStr();
+            const qty = Number(document.getElementById('qstk-qty').value);
+            const cost = Math.max(0, Number(document.getElementById('qstk-cost').value || 0));
+            const emoji = document.getElementById('qstk-emoji').value.trim() || '🛍️';
+            const note = document.getElementById('qstk-note').value.trim();
+
+            if (!name || price <= 0 || qty <= 0) {
+                showToast('กรุณากรอกชื่อสินค้า ราคาขาย และจำนวนที่ซื้อมาให้ครบถ้วน', 'error');
+                return;
+            }
+
+            openConfirmModal({
+                title: 'ยืนยันเพิ่มสินค้าใหม่และสต๊อก',
+                message: `สินค้า: <b>${escapeHtml(emoji)} ${escapeHtml(name)}</b> (ขาย ${formatMoney(price)} บาท)<br>จำนวนซื้อเข้าสต๊อก: <b class="text-primary-theme">+${formatMoney(qty)} ชิ้น</b>`,
+                okText: 'บันทึกทันที',
+                icon: 'fa-box-open',
+                onConfirm: () => {
+                    const now = Date.now();
+                    state.products.push({
+                        id: generateId('prd'),
+                        name,
+                        categoryId,
+                        price,
+                        emoji,
+                        updatedAt: now,
+                        stockLogs: [{
+                            id: generateId('stk'),
+                            date,
+                            timestamp: now,
+                            updatedAt: now,
+                            term: state.settings.currentTerm,
+                            qty,
+                            cost,
+                            note: note || 'ซื้อเข้าล็อตแรก',
+                            recorderUsername: currentUser.username,
+                            recorderName: currentUser.name
+                        }]
+                    });
+                    saveState();
+                    closeFormModal();
+                    renderCurrentTab();
+                    showToast('เพิ่มสินค้าใหม่และลงสต๊อกเรียบร้อยแล้ว', 'success');
+                }
+            });
+        };
+
+        window.openProductStockHistoryModal = function(productId) {
+            const product = state.products.find(p => p.id === productId);
+            if (!product) return;
+            const cat = getCategoryById(product.categoryId);
+            const st = getProductStockStats(product);
+
+            openFormModal(`ประวัติสต๊อก: ${product.name}`, `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200">
+                            <div class="text-[11px] font-bold text-sky-700">ซื้อมา</div>
+                            <div class="font-cute text-lg font-bold text-sky-700">${formatMoney(st.boughtQty)} ชิ้น</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                            <div class="text-[11px] font-bold text-amber-700">ขายไป</div>
+                            <div class="font-cute text-lg font-bold text-amber-700">${formatMoney(st.soldQty)} ชิ้น</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-soft-theme/60 border border-soft-theme">
+                            <div class="text-[11px] font-bold text-muted-theme">คงเหลือ</div>
+                            <div class="font-cute text-lg font-bold text-primary-theme">${formatMoney(st.remainingQty)} ชิ้น</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        ${st.logs.length === 0
+                            ? '<div class="py-8 text-center text-xs text-muted-theme">ยังไม่มีประวัติการซื้อเข้าของสินค้านี้</div>'
+                            : st.logs.map(log => `
+                                <div class="p-3 rounded-2xl bg-soft-theme/30 border border-soft-theme flex items-center justify-between gap-2">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs font-bold">${formatThaiDate(log.date)} • <span class="text-sky-700">+${formatMoney(log.qty)} ชิ้น</span> ${Number(log.cost) > 0 ? `(ทุน ${formatMoney(log.cost)} ฿)` : ''}</div>
+                                        <div class="text-[11px] text-muted-theme truncate">${escapeHtml(log.note || 'ไม่มีหมายเหตุ')} • โดย ${escapeHtml(log.recorderName || log.recorderUsername || '-')}</div>
+                                    </div>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button type="button" onclick="openStockInModal('${escapeHtml(product.id)}', '${escapeHtml(log.id)}')" class="btn-soft px-2 py-1 rounded-xl text-[11px] font-bold">แก้</button>
+                                        <button type="button" onclick="closeFormModal(); confirmDeleteStockLog('${escapeHtml(product.id)}', '${escapeHtml(log.id)}')" class="px-2 py-1 rounded-xl bg-rose-50 text-rose-600 text-[11px] font-bold">ลบ</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                    </div>
+
+                    <button type="button" onclick="openStockInModal('${escapeHtml(product.id)}')" class="w-full py-3 rounded-2xl btn-primary font-bold text-sm">
+                        <i class="fa-solid fa-plus mr-1"></i> เติมสต๊อก ${escapeHtml(product.emoji || cat.emoji || '🛍️')} ${escapeHtml(product.name)}
+                    </button>
+                </div>
+            `);
+        };
+
+        window.exportStockCSV = function() {
+            if (!isSuperAdmin()) return;
+            const rows = ['\uFEFFภาคเรียน,ชื่อสินค้า,ประเภทสินค้า,ราคาขาย(บาท),ซื้อมา(ชิ้น),ต้นทุนซื้อเข้ารวม(บาท),ขายไป(ชิ้น),คงเหลือ(ชิ้น)'];
+            state.products.forEach(p => {
+                const cat = getCategoryById(p.categoryId);
+                const st = getProductStockStats(p);
+                rows.push([
+                    `"${String(state.settings.currentTerm || '').replace(/"/g, '""')}"`,
+                    `"${String(p.name || '').replace(/"/g, '""')}"`,
+                    `"${String(cat.name || '').replace(/"/g, '""')}"`,
+                    Number(p.price || 0),
+                    st.boughtQty,
+                    st.boughtCost,
+                    st.soldQty,
+                    st.remainingQty
+                ].join(','));
+            });
+            downloadBlobFile(`hongson_coop_stock_${todayStr()}.csv`, rows.join('\n'), 'text/csv;charset=utf-8;');
+            showToast('ส่งออกรายงานสต๊อกสินค้าเรียบร้อยแล้ว', 'success');
         };
 
         /* =========================================================
@@ -2518,7 +3102,7 @@
                             target.updatedAt = now;
                         }
                     } else {
-                        state.members.push({ id: generateId('mem'), code, name, dorm, updatedAt: now });
+                        state.products.push({ id: generateId('prd'), name, categoryId, price, emoji, updatedAt: now, stockLogs: [] });
                     }
                     saveState();
                     closeFormModal();
@@ -3232,7 +3816,7 @@
                                             <td class="p-3">${escapeHtml(a.name)}</td>
                                             <td class="p-3">
                                                 <span class="px-2.5 py-1 rounded-full text-xs font-bold ${a.role === 'super_admin' ? 'bg-soft-theme text-primary-theme' : 'bg-sky-50 text-sky-700'}">
-                                                    ${a.role === 'super_admin' ? '👑 แอดมินใหญ่' : '🛍️ แอดมินคนขาย'}
+                                                    ${a.role === 'super_admin' ? '👑 แอดมินใหญ่' : '🛍️ แอดมินรอง (คนขาย/สต๊อก)'}
                                                 </span>
                                             </td>
                                             <td class="p-3 text-center whitespace-nowrap">
@@ -3372,15 +3956,22 @@
             const oldRevenue = state.sales.reduce((s, tx) => s + Number(tx.total || 0), 0);
             openConfirmModal({
                 title: 'ยืนยันเริ่มภาคเรียนใหม่',
-                message: `ระบบจะย้ายข้อมูลการขายของ <b>${escapeHtml(state.settings.currentTerm)}</b> (${state.sales.length} บิล • ${formatMoney(oldRevenue)} บาท) เก็บเข้าคลังประวัติทันที และเริ่มต้น <b>${escapeHtml(newTerm)}</b> ยืนยันหรือไม่?`,
+                message: `ระบบจะย้ายข้อมูลการขายของ <b>${escapeHtml(state.settings.currentTerm)}</b> (${state.sales.length} บิล • ${formatMoney(oldRevenue)} บาท) เก็บเข้าคลังประวัติทันที พร้อมยกยอดสต๊อกสินค้าคงเหลือไปยัง <b>${escapeHtml(newTerm)}</b> ยืนยันหรือไม่?`,
                 okText: 'เริ่มเทอมใหม่ทันที',
                 icon: 'fa-calendar-plus',
                 onConfirm: () => {
                     const now = Date.now();
+                    const oldTerm = state.settings.currentTerm;
+                    const carryOverMap = new Map();
+                    state.products.forEach(p => {
+                        const st = getProductStockStats(p);
+                        if (st.remainingQty > 0) carryOverMap.set(p.id, st.remainingQty);
+                    });
+
                     if (state.sales.length > 0) {
                         state.archives.unshift({
                             id: generateId('arc'),
-                            termName: state.settings.currentTerm,
+                            termName: oldTerm,
                             archivedAt: todayStr(),
                             updatedAt: now,
                             totalRevenue: oldRevenue,
@@ -3392,11 +3983,33 @@
                     state.settings.currentTerm = newTerm;
                     state.settings.termResetAt = now;
                     state.settings.updatedAt = now;
+
+                    // ยกยอดสต๊อกสินค้าคงเหลือจากเทอมเดิมมาเป็นยอดตั้งต้นของเทอมใหม่
+                    state.products.forEach(p => {
+                        const remain = carryOverMap.get(p.id);
+                        if (remain && remain > 0) {
+                            if (!Array.isArray(p.stockLogs)) p.stockLogs = [];
+                            p.stockLogs.unshift({
+                                id: generateId('stk'),
+                                date: todayStr(),
+                                timestamp: now,
+                                updatedAt: now,
+                                term: newTerm,
+                                qty: remain,
+                                cost: 0,
+                                note: `ยอดสต๊อกยกมาจาก ${oldTerm}`,
+                                recorderUsername: currentUser.username,
+                                recorderName: currentUser.name
+                            });
+                            p.updatedAt = now;
+                        }
+                    });
+
                     reportTerm = newTerm;
                     updateTermBadges();
                     saveState();
                     renderCurrentTab();
-                    showToast(`เริ่ม ${newTerm} และเก็บประวัติเก่าเรียบร้อยแล้ว`, 'success');
+                    showToast(`เริ่ม ${newTerm} เก็บประวัติเก่า และยกยอดสต๊อกคงเหลือเรียบร้อยแล้ว`, 'success');
                 }
             });
         };
@@ -3421,7 +4034,7 @@
                     <div>
                         <label class="block text-xs font-bold text-muted-theme mb-1">ระดับสิทธิ์</label>
                         <select id="adm-role" class="cute-input text-sm">
-                            <option value="seller" ${!a || a.role === 'seller' ? 'selected' : ''}>แอดมินคนขาย (ขาย + ดูยอดขายตัวเองรายวัน)</option>
+                            <option value="seller" ${!a || a.role === 'seller' ? 'selected' : ''}>แอดมินรอง (ขาย + กรอกสต๊อก + ดูยอดขายตัวเองรายวัน)</option>
                             <option value="super_admin" ${a && a.role === 'super_admin' ? 'selected' : ''}>แอดมินใหญ่ (จัดการทุกอย่างในระบบ)</option>
                         </select>
                     </div>
@@ -3446,7 +4059,7 @@
 
             openConfirmModal({
                 title: 'ยืนยันบันทึกบัญชีแอดมิน',
-                message: `ชื่อผู้ใช้: <b>${escapeHtml(username)}</b><br>สิทธิ์: <b>${role === 'super_admin' ? 'แอดมินใหญ่' : 'แอดมินคนขาย'}</b>`,
+                message: `ชื่อผู้ใช้: <b>${escapeHtml(username)}</b><br>สิทธิ์: <b>${role === 'super_admin' ? 'แอดมินใหญ่' : 'แอดมินรอง (คนขาย/สต๊อก)'}</b>`,
                 okText: 'บันทึกบัญชี',
                 icon: 'fa-user-shield',
                 onConfirm: () => {
