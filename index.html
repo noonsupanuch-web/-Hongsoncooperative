@@ -743,18 +743,18 @@
             "  const shMem = getOrCreateSheet_(SHEET_MEMBERS, ['รหัสสมาชิก', 'ชื่อ-นามสกุล', 'ชั้นเรียน/หอพัก']);",
             '  if (shMem.getLastRow() > 1) shMem.getRange(2, 1, shMem.getLastRow() - 1, 3).clearContent();',
             "  const memRows = (data.members || []).map(function(m) { return [m.code || '', m.name || '', m.dorm || '']; });",
-            '  if (memRows.length > 0) shMem.getRange(2, 1, memRows.length, 3).setValues(memRows);',
-            "  const shSales = getOrCreateSheet_(SHEET_SALES, ['วันที่', 'ภาคเรียน', 'รหัสสมาชิก', 'ชื่อสมาชิก', 'หอพัก', 'ชื่อสินค้า', 'ประเภทสินค้า', 'ราคา', 'จำนวน', 'รวม(บาท)', 'ผู้ขาย', 'หมายเหตุ']);",
-            '  if (shSales.getLastRow() > 1) shSales.getRange(2, 1, shSales.getLastRow() - 1, 12).clearContent();',
+            "  const shSales = getOrCreateSheet_(SHEET_SALES, ['วันที่', 'ภาคเรียน', 'รหัสสมาชิก', 'ชื่อสมาชิก', 'หอพัก', 'ชื่อสินค้า', 'ประเภทสินค้า', 'ราคา', 'จำนวน', 'รวม(บาท)', 'วิธีชำระเงิน', 'ผู้ขาย', 'หมายเหตุ']);",
+            '  if (shSales.getLastRow() > 1) shSales.getRange(2, 1, shSales.getLastRow() - 1, 13).clearContent();',
             '  const allSales = [].concat(data.sales || []);',
             '  (data.archives || []).forEach(function(a) { (a.sales || []).forEach(function(s) { allSales.push(s); }); });',
             '  const saleRows = [];',
             '  allSales.forEach(function(tx) {',
+            "    const payLabel = tx.paymentMethod === 'transfer' ? 'เงินโอน' : 'เงินสด';",
             '    (tx.items || []).forEach(function(item) {',
-            "      saleRows.push([tx.date || '', tx.term || '', tx.memberCode || '', tx.memberName || '', tx.memberDorm || '', item.name || '', item.categoryName || '', Number(item.price || 0), Number(item.qty || 0), Number(item.price || 0) * Number(item.qty || 0), tx.sellerName || tx.sellerUsername || '', tx.note || '']);",
+            "      saleRows.push([tx.date || '', tx.term || '', tx.memberCode || '', tx.memberName || '', tx.memberDorm || '', item.name || '', item.categoryName || '', Number(item.price || 0), Number(item.qty || 0), Number(item.price || 0) * Number(item.qty || 0), payLabel, tx.sellerName || tx.sellerUsername || '', tx.note || '']);",
             '    });',
             '  });',
-            '  if (saleRows.length > 0) shSales.getRange(2, 1, saleRows.length, 12).setValues(saleRows);',
+            '  if (saleRows.length > 0) shSales.getRange(2, 1, saleRows.length, 13).setValues(saleRows);',
             '}'
         ].join('\n');
 
@@ -932,6 +932,7 @@
                         { productId: 'prd_2', name: 'ขนมปังเนยสด', categoryId: 'cat_1', categoryName: 'ขนม/ของว่าง', price: 12, qty: 1 }
                     ],
                     total: 38,
+                    paymentMethod: 'cash',
                     sellerUsername: 'seller1',
                     sellerName: 'แอดมินคนขาย 1',
                     note: 'ซื้อตอนเช้า'
@@ -950,6 +951,7 @@
                         { productId: 'prd_10', name: 'ปากกาลูกลื่นน้ำเงิน', categoryId: 'cat_4', categoryName: 'เครื่องเขียน', price: 10, qty: 2 }
                     ],
                     total: 45,
+                    paymentMethod: 'transfer',
                     sellerUsername: 'krupang',
                     sellerName: 'ครูปาง (แอดมินใหญ่)',
                     note: ''
@@ -977,6 +979,7 @@
                                 { productId: 'prd_11', name: 'สมุดปกอ่อน', categoryId: 'cat_4', categoryName: 'เครื่องเขียน', price: 15, qty: 3 }
                             ],
                             total: 85,
+                            paymentMethod: 'cash',
                             sellerUsername: 'krupang',
                             sellerName: 'ครูปาง (แอดมินใหญ่)',
                             note: 'ข้อมูลเทอมเก่า'
@@ -996,6 +999,7 @@
                                 { productId: 'prd_5', name: 'น้ำดื่มขวดเล็ก', categoryId: 'cat_2', categoryName: 'เครื่องดื่ม', price: 7, qty: 2 }
                             ],
                             total: 71,
+                            paymentMethod: 'transfer',
                             sellerUsername: 'seller1',
                             sellerName: 'แอดมินคนขาย 1',
                             note: ''
@@ -1414,11 +1418,13 @@
         let posSelectedMemberId = '';
         let posCategoryFilter = 'all';
         let posCart = [];
+        let posPaymentMethod = 'cash'; // cash | transfer
         let posNote = '';
 
         // Seller Own Daily Sales State
         let mySalesDate = todayStr();
         let mySalesCategoryFilter = 'all';
+        let mySalesPaymentFilter = 'all'; // all | cash | transfer
 
         // Super Admin Reports State
         let reportMode = 'daily'; // daily | monthly | term | yearly
@@ -1427,6 +1433,7 @@
         let reportTerm = state.settings.currentTerm;
         let reportYearBE = currentYearBE();
         let reportCategoryFilter = 'all';
+        let reportPaymentFilter = 'all'; // all | cash | transfer
         let reportMemberSearch = '';
 
         // Members & Products Filter State
@@ -1631,6 +1638,7 @@
             reportTerm = state.settings.currentTerm;
             reportYearBE = currentYearBE();
             posCart = [];
+            posPaymentMethod = 'cash';
             posNote = '';
             currentTab = 'pos';
 
@@ -1689,6 +1697,21 @@
             return state.categories.find(c => c.id === catId) || { id: 'other', name: 'อื่นๆ', emoji: '📦', color: '#94a3b8' };
         }
 
+        function getPaymentMethod(tx) {
+            return (tx && tx.paymentMethod === 'transfer') ? 'transfer' : 'cash';
+        }
+
+        function getPaymentLabel(method) {
+            return method === 'transfer' ? 'เงินโอน' : 'เงินสด';
+        }
+
+        function getPaymentBadgeHtml(method) {
+            if (method === 'transfer') {
+                return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[11px] font-bold whitespace-nowrap">📱 เงินโอน</span>';
+            }
+            return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold whitespace-nowrap">💵 เงินสด</span>';
+        }
+
         function renderPOSPage(container) {
             const filteredMembers = state.members.filter(m => {
                 if (!posMemberSearch) return true;
@@ -1715,108 +1738,21 @@
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-muted-theme mb-1">วันที่ซื้อ</label>
-                                    <input type="date" value="${escapeHtml(posSelectedDate)}" onchange="posSelectedDate=this.value" class="cute-input text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-muted-theme mb-1">ค้นหาสมาชิก (รหัส/ชื่อ/หอ)</label>
-                                    <input type="text" value="${escapeHtml(posMemberSearch)}" oninput="updatePosMemberSearch(this.value)" placeholder="พิมพ์รหัสหรือชื่อสมาชิก..." class="cute-input text-sm">
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold text-muted-theme mb-1">เลือกสมาชิกผู้ซื้อ</label>
-                                <select id="pos-member-select" onchange="posSelectedMemberId=this.value" class="cute-input text-sm font-medium">
-                                    ${filteredMembers.length === 0
-                                        ? '<option value="">-- ไม่พบรายชื่อสมาชิก --</option>'
-                                        : filteredMembers.map(m => `<option value="${escapeHtml(m.id)}" ${m.id === posSelectedMemberId ? 'selected' : ''}>${escapeHtml(m.code)} • ${escapeHtml(m.name)} (${escapeHtml(m.dorm || '-')})</option>`).join('')}
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="cute-card p-4 sm:p-5 space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h3 class="font-cute font-bold text-base text-primary-theme">เลือกสินค้าแยกตามประเภท</h3>
-                                <button type="button" onclick="openCustomItemModal()" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
-                                    <i class="fa-solid fa-plus"></i> เพิ่มสินค้านอกรายการ
+                            <label class="block text-xs font-bold text-muted-theme mb-1.5">วิธีชำระเงิน</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" onclick="setPosPaymentMethod('cash')"
+                                    class="py-3 px-3 rounded-2xl border-2 font-cute font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95 ${posPaymentMethod === 'cash' ? 'bg-emerald-50 border-emerald-500 text-emerald-700 shadow-sm' : 'bg-white border-soft-theme text-muted-theme hover:bg-soft-theme/30'}">
+                                    <span class="text-lg">💵</span>
+                                    <span>เงินสด</span>
+                                    ${posPaymentMethod === 'cash' ? '<i class="fa-solid fa-circle-check text-emerald-500"></i>' : ''}
+                                </button>
+                                <button type="button" onclick="setPosPaymentMethod('transfer')"
+                                    class="py-3 px-3 rounded-2xl border-2 font-cute font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95 ${posPaymentMethod === 'transfer' ? 'bg-sky-50 border-sky-500 text-sky-700 shadow-sm' : 'bg-white border-soft-theme text-muted-theme hover:bg-soft-theme/30'}">
+                                    <span class="text-lg">📱</span>
+                                    <span>เงินโอน</span>
+                                    ${posPaymentMethod === 'transfer' ? '<i class="fa-solid fa-circle-check text-sky-500"></i>' : ''}
                                 </button>
                             </div>
-
-                            <!-- Category Filter Pills -->
-                            <div class="flex flex-wrap gap-2">
-                                <button type="button" onclick="posCategoryFilter='all'; renderCurrentTab()"
-                                    class="px-3 py-1.5 rounded-full text-xs font-bold transition ${posCategoryFilter === 'all' ? 'btn-primary' : 'btn-soft'}">
-                                    ทั้งหมด (${state.products.length})
-                                </button>
-                                ${state.categories.map(c => `
-                                    <button type="button" onclick="posCategoryFilter='${escapeHtml(c.id)}'; renderCurrentTab()"
-                                        class="px-3 py-1.5 rounded-full text-xs font-bold transition ${posCategoryFilter === c.id ? 'btn-primary' : 'btn-soft'}">
-                                        ${escapeHtml(c.emoji || '📦')} ${escapeHtml(c.name)}
-                                    </button>
-                                `).join('')}
-                            </div>
-
-                            <!-- Products Grid -->
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[380px] overflow-y-auto pr-1">
-                                ${filteredProducts.length === 0
-                                    ? '<div class="col-span-full text-center py-8 text-sm text-muted-theme">ยังไม่มีสินค้าในหมวดหมู่นี้</div>'
-                                    : filteredProducts.map(p => {
-                                        const cat = getCategoryById(p.categoryId);
-                                        const st = getProductStockStats(p);
-                                        const stockBadgeClass = st.boughtQty === 0
-                                            ? 'bg-slate-100 text-slate-500'
-                                            : (st.remainingQty <= 0 ? 'bg-rose-100 text-rose-600' : (st.remainingQty <= 5 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'));
-                                        const stockLabel = st.boughtQty === 0
-                                            ? 'ยังไม่ลงสต๊อก'
-                                            : (st.remainingQty <= 0 ? `หมด (${st.remainingQty})` : `เหลือ ${formatMoney(st.remainingQty)}`);
-                                        return `
-                                            <button type="button" onclick="addProductToCart('${escapeHtml(p.id)}')"
-                                                class="p-3 rounded-2xl bg-soft-theme/30 hover:bg-soft-theme border-2 border-soft-theme text-left transition active:scale-95 flex flex-col justify-between gap-1.5">
-                                                <div class="flex items-start justify-between gap-1">
-                                                    <span class="text-2xl leading-none">${escapeHtml(p.emoji || cat.emoji || '🛍️')}</span>
-                                                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-white text-muted-theme font-semibold truncate max-w-[85px]">${escapeHtml(cat.name)}</span>
-                                                </div>
-                                                <div class="font-bold text-xs sm:text-sm leading-snug line-clamp-2">${escapeHtml(p.name)}</div>
-                                                <div class="flex items-center justify-between gap-1 pt-0.5">
-                                                    <span class="font-cute font-bold text-sm sm:text-base text-primary-theme">${formatMoney(p.price)} ฿</span>
-                                                    <span class="text-[10px] px-1.5 py-0.5 rounded-full font-bold ${stockBadgeClass}">${stockLabel}</span>
-                                                </div>
-                                            </button>
-                                        `;
-                                    }).join('')}
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Right: Shopping Cart -->
-                    <div class="xl:col-span-5 cute-card p-4 sm:p-5 space-y-4 xl:sticky xl:top-5">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-cute text-lg font-bold text-primary-theme flex items-center gap-2">
-                                <i class="fa-solid fa-cart-shopping"></i> ตะกร้าสินค้า (${posCart.reduce((s, i) => s + i.qty, 0)} ชิ้น)
-                            </h3>
-                            ${posCart.length > 0 ? `<button type="button" onclick="clearPosCart()" class="text-xs font-bold text-rose-500 hover:text-rose-600 px-2.5 py-1 rounded-xl bg-rose-50">ล้างตะกร้า</button>` : ''}
-                        </div>
-
-                        <div class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
-                            ${posCart.length === 0
-                                ? `<div class="py-10 text-center space-y-2 text-muted-theme">
-                                        <div class="text-4xl">🧺</div>
-                                        <p class="text-sm font-medium">แตะเลือกสินค้าด้านซ้ายเพื่อเพิ่มลงตะกร้า</p>
-                                   </div>`
-                                : posCart.map((item, idx) => `
-                                    <div class="p-3 rounded-2xl bg-soft-theme/40 border border-soft-theme flex items-center justify-between gap-2">
-                                        <div class="min-w-0 flex-1">
-                                            <div class="font-bold text-sm truncate">${escapeHtml(item.name)}</div>
-                                            <div class="text-[11px] text-muted-theme">${escapeHtml(item.categoryName)} • ${formatMoney(item.price)} ฿/ชิ้น</div>
-                                        </div>
-                                        <div class="flex items-center gap-1.5 shrink-0">
-                                            <button type="button" onclick="changeCartQty(${idx}, -1)" class="w-8 h-8 rounded-xl bg-white border border-soft-theme font-bold text-primary-theme">-</button>
-                                            <span class="w-7 text-center font-bold text-sm">${item.qty}</span>
-                                            <button type="button" onclick="changeCartQty(${idx}, 1)" class="w-8 h-8 rounded-xl bg-white border border-soft-theme font-bold text-primary-theme">+</button>
-                                        </div>
-                                        <div class="w-16 text-right font-bold text-sm text-primary-theme shrink-0">${formatMoney(item.price * item.qty)} ฿</div>
-                                    </div>
-                                `).join('')}
                         </div>
 
                         <div>
@@ -1825,7 +1761,10 @@
                         </div>
 
                         <div class="pt-3 border-t-2 border-dashed border-soft-theme flex items-center justify-between">
-                            <span class="font-bold text-sm text-muted-theme">ยอดรวมสุทธิ</span>
+                            <div>
+                                <span class="font-bold text-sm text-muted-theme block">ยอดรวมสุทธิ</span>
+                                <span class="text-xs font-bold ${posPaymentMethod === 'transfer' ? 'text-sky-600' : 'text-emerald-600'}">ชำระด้วย: ${posPaymentMethod === 'transfer' ? '📱 เงินโอน' : '💵 เงินสด'}</span>
+                            </div>
                             <span class="font-cute text-2xl sm:text-3xl font-bold text-primary-theme">${formatMoney(cartTotal)} บาท</span>
                         </div>
 
@@ -1837,42 +1776,8 @@
             `;
         }
 
-        window.updatePosMemberSearch = function(val) {
-            posMemberSearch = val;
-            const filtered = state.members.filter(m => {
-                if (!val) return true;
-                const q = val.toLowerCase();
-                return m.code.toLowerCase().includes(q) || m.name.toLowerCase().includes(q) || (m.dorm || '').toLowerCase().includes(q);
-            });
-            const sel = document.getElementById('pos-member-select');
-            if (!sel) return;
-            if (filtered.length > 0 && !filtered.find(m => m.id === posSelectedMemberId)) {
-                posSelectedMemberId = filtered[0].id;
-            } else if (filtered.length === 0) {
-                posSelectedMemberId = '';
-            }
-            sel.innerHTML = filtered.length === 0
-                ? '<option value="">-- ไม่พบรายชื่อสมาชิก --</option>'
-                : filtered.map(m => `<option value="${escapeHtml(m.id)}" ${m.id === posSelectedMemberId ? 'selected' : ''}>${escapeHtml(m.code)} • ${escapeHtml(m.name)} (${escapeHtml(m.dorm || '-')})</option>`).join('');
-        };
-
-        window.addProductToCart = function(productId) {
-            const p = state.products.find(x => x.id === productId);
-            if (!p) return;
-            const cat = getCategoryById(p.categoryId);
-            const existing = posCart.find(i => i.productId === p.id && i.price === Number(p.price));
-            if (existing) {
-                existing.qty += 1;
-            } else {
-                posCart.push({
-                    productId: p.id,
-                    name: p.name,
-                    categoryId: cat.id,
-                    categoryName: cat.name,
-                    price: Number(p.price),
-                    qty: 1
-                });
-            }
+        window.setPosPaymentMethod = function(method) {
+            posPaymentMethod = method === 'transfer' ? 'transfer' : 'cash';
             renderCurrentTab();
         };
 
@@ -1947,9 +1852,10 @@
                 return;
             }
             const total = posCart.reduce((s, i) => s + (i.price * i.qty), 0);
+            const payBadge = getPaymentBadgeHtml(posPaymentMethod);
             openConfirmModal({
                 title: 'ยืนยันบันทึกการขาย',
-                message: `ผู้ซื้อ: <b>${escapeHtml(member.name)}</b> (${escapeHtml(member.code)})<br>วันที่: <b>${formatThaiDate(posSelectedDate)}</b><br>ยอดรวมทั้งหมด: <b class="text-primary-theme text-base">${formatMoney(total)} บาท</b>`,
+                message: `ผู้ซื้อ: <b>${escapeHtml(member.name)}</b> (${escapeHtml(member.code)})<br>วันที่: <b>${formatThaiDate(posSelectedDate)}</b><br>วิธีชำระเงิน: ${payBadge}<br>ยอดรวมทั้งหมด: <b class="text-primary-theme text-base">${formatMoney(total)} บาท</b>`,
                 okText: 'บันทึกทันที',
                 icon: 'fa-basket-shopping',
                 onConfirm: () => {
@@ -1966,11 +1872,13 @@
                         memberDorm: member.dorm || '',
                         items: clone(posCart),
                         total,
+                        paymentMethod: posPaymentMethod,
                         sellerUsername: currentUser.username,
                         sellerName: currentUser.name,
                         note: posNote.trim()
                     });
                     posCart = [];
+                    posPaymentMethod = 'cash';
                     posNote = '';
                     saveState();
                     renderCurrentTab();
@@ -2548,20 +2456,35 @@
         function renderMySalesPage(container) {
             const myDaySales = state.sales.filter(s => s.sellerUsername === currentUser.username && s.date === mySalesDate);
             let totalEarned = 0;
+            let cashTotal = 0;
+            let cashBills = 0;
+            let transferTotal = 0;
+            let transferBills = 0;
             let billCount = 0;
             const memberSet = new Set();
             const filteredRows = [];
 
             myDaySales.forEach(tx => {
+                const payMethod = getPaymentMethod(tx);
+                if (mySalesPaymentFilter !== 'all' && payMethod !== mySalesPaymentFilter) return;
+
                 const matchedItems = mySalesCategoryFilter === 'all'
                     ? (tx.items || [])
                     : (tx.items || []).filter(it => it.categoryId === mySalesCategoryFilter);
                 if (matchedItems.length === 0) return;
+
                 const subTotal = matchedItems.reduce((sum, it) => sum + (Number(it.price) * Number(it.qty)), 0);
                 totalEarned += subTotal;
+                if (payMethod === 'transfer') {
+                    transferTotal += subTotal;
+                    transferBills += 1;
+                } else {
+                    cashTotal += subTotal;
+                    cashBills += 1;
+                }
                 billCount += 1;
                 memberSet.add(tx.memberCode || tx.memberName);
-                filteredRows.push({ tx, matchedItems, subTotal });
+                filteredRows.push({ tx, matchedItems, subTotal, payMethod });
             });
 
             container.innerHTML = `
@@ -2575,7 +2498,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                             <label class="block text-xs font-bold text-muted-theme mb-1">เลือกวันที่ดูยอดขายของฉัน</label>
                             <input type="date" value="${escapeHtml(mySalesDate)}" onchange="mySalesDate=this.value; renderCurrentTab()" class="cute-input text-sm">
@@ -2587,21 +2510,37 @@
                                 ${state.categories.map(c => `<option value="${escapeHtml(c.id)}" ${mySalesCategoryFilter === c.id ? 'selected' : ''}>${escapeHtml(c.emoji || '📦')} ${escapeHtml(c.name)}</option>`).join('')}
                             </select>
                         </div>
+                        <div>
+                            <label class="block text-xs font-bold text-muted-theme mb-1">กรองตามวิธีชำระเงิน</label>
+                            <select onchange="mySalesPaymentFilter=this.value; renderCurrentTab()" class="cute-input text-sm font-bold">
+                                <option value="all" ${mySalesPaymentFilter === 'all' ? 'selected' : ''}>ทั้งหมด (เงินสด + เงินโอน)</option>
+                                <option value="cash" ${mySalesPaymentFilter === 'cash' ? 'selected' : ''}>💵 เฉพาะเงินสด</option>
+                                <option value="transfer" ${mySalesPaymentFilter === 'transfer' ? 'selected' : ''}>📱 เฉพาะเงินโอน</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <!-- Summary Cards (Own Daily Sales Only) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- Summary Cards (Combined + Cash + Transfer Breakdown) -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                         <div class="p-4 rounded-2xl bg-soft-theme/60 border-2 border-soft-theme">
-                            <div class="text-xs font-bold text-muted-theme">เงินที่ฉันขายได้ (${formatThaiDate(mySalesDate)})</div>
+                            <div class="text-xs font-bold text-muted-theme">รวมทั้งสอง (สด + โอน)</div>
                             <div class="font-cute text-2xl sm:text-3xl font-bold text-primary-theme mt-1">${formatMoney(totalEarned)} ฿</div>
+                            <div class="text-[11px] text-muted-theme mt-0.5">${formatThaiDate(mySalesDate)}</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50/70 border-2 border-emerald-200">
+                            <div class="text-xs font-bold text-emerald-700">💵 ยอดเงินสด</div>
+                            <div class="font-cute text-2xl sm:text-3xl font-bold text-emerald-700 mt-1">${formatMoney(cashTotal)} ฿</div>
+                            <div class="text-[11px] text-emerald-700/80 font-medium mt-0.5">${cashBills} บิล</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-sky-50/70 border-2 border-sky-200">
+                            <div class="text-xs font-bold text-sky-700">📱 ยอดเงินโอน</div>
+                            <div class="font-cute text-2xl sm:text-3xl font-bold text-sky-700 mt-1">${formatMoney(transferTotal)} ฿</div>
+                            <div class="text-[11px] text-sky-700/80 font-medium mt-0.5">${transferBills} บิล</div>
                         </div>
                         <div class="p-4 rounded-2xl bg-white border-2 border-soft-theme">
-                            <div class="text-xs font-bold text-muted-theme">จำนวนบิลของฉันวันนี้</div>
+                            <div class="text-xs font-bold text-muted-theme">จำนวนบิล / สมาชิก</div>
                             <div class="font-cute text-2xl font-bold mt-1">${billCount} บิล</div>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-white border-2 border-soft-theme">
-                            <div class="text-xs font-bold text-muted-theme">จำนวนสมาชิกที่มาซื้อกับฉัน</div>
-                            <div class="font-cute text-2xl font-bold mt-1">${memberSet.size} คน</div>
+                            <div class="text-[11px] text-muted-theme font-medium mt-0.5">สมาชิกมาซื้อ ${memberSet.size} คน</div>
                         </div>
                     </div>
 
@@ -2613,14 +2552,15 @@
                                     <th class="p-3 rounded-l-xl font-bold">เวลา</th>
                                     <th class="p-3 font-bold">สมาชิกผู้ซื้อ</th>
                                     <th class="p-3 font-bold">รายการสินค้าที่ซื้อ</th>
+                                    <th class="p-3 font-bold text-center">วิธีชำระ</th>
                                     <th class="p-3 font-bold text-right">รวมเงิน</th>
                                     <th class="p-3 rounded-r-xl font-bold text-center">จัดการ</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-pink-100">
                                 ${filteredRows.length === 0
-                                    ? '<tr><td colspan="5" class="py-10 text-center text-muted-theme">ยังไม่มีรายการที่คุณขายในวันที่เลือก</td></tr>'
-                                    : filteredRows.map(({ tx, matchedItems, subTotal }) => `
+                                    ? '<tr><td colspan="6" class="py-10 text-center text-muted-theme">ยังไม่มีรายการที่คุณขายในวันที่เลือก</td></tr>'
+                                    : filteredRows.map(({ tx, matchedItems, subTotal, payMethod }) => `
                                         <tr class="hover:bg-soft-theme/20">
                                             <td class="p-3 whitespace-nowrap text-xs text-muted-theme font-medium">${formatThaiTime(tx.timestamp)}</td>
                                             <td class="p-3">
@@ -2633,6 +2573,7 @@
                                                     ${tx.note ? `<div class="text-[11px] text-muted-theme italic">หมายเหตุ: ${escapeHtml(tx.note)}</div>` : ''}
                                                 </div>
                                             </td>
+                                            <td class="p-3 text-center whitespace-nowrap">${getPaymentBadgeHtml(payMethod)}</td>
                                             <td class="p-3 text-right font-cute font-bold text-base text-primary-theme whitespace-nowrap">${formatMoney(subTotal)} ฿</td>
                                             <td class="p-3 text-center whitespace-nowrap">
                                                 <button type="button" onclick="openEditSaleModal('${escapeHtml(tx.id)}')" class="btn-soft px-2.5 py-1 rounded-xl text-xs font-bold mr-1">แก้</button>
@@ -2659,6 +2600,7 @@
                 showToast('คุณแก้ไขได้เฉพาะรายการที่ตัวเองขายเท่านั้น', 'error');
                 return;
             }
+            const curPay = getPaymentMethod(tx);
             editingSaleDraftItems = clone(tx.items || []);
             openFormModal('แก้ไขรายการขาย', `
                 <form onsubmit="confirmSaveEditedSale(event, '${escapeHtml(tx.id)}')" class="space-y-4">
@@ -2671,9 +2613,16 @@
                             <input id="edit-sale-date" type="date" value="${escapeHtml(tx.date)}" required class="cute-input text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-muted-theme mb-1">หมายเหตุ</label>
-                            <input id="edit-sale-note" type="text" value="${escapeHtml(tx.note || '')}" class="cute-input text-sm">
+                            <label class="block text-xs font-bold text-muted-theme mb-1">วิธีชำระเงิน</label>
+                            <select id="edit-sale-payment" class="cute-input text-sm font-bold">
+                                <option value="cash" ${curPay === 'cash' ? 'selected' : ''}>💵 เงินสด</option>
+                                <option value="transfer" ${curPay === 'transfer' ? 'selected' : ''}>📱 เงินโอน</option>
+                            </select>
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-muted-theme mb-1">หมายเหตุ</label>
+                        <input id="edit-sale-note" type="text" value="${escapeHtml(tx.note || '')}" class="cute-input text-sm">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-xs font-bold text-muted-theme">รายการสินค้า</label>
@@ -2709,18 +2658,20 @@
                 return;
             }
             const newDate = document.getElementById('edit-sale-date').value;
+            const newPayment = document.getElementById('edit-sale-payment')?.value === 'transfer' ? 'transfer' : 'cash';
             const newNote = document.getElementById('edit-sale-note').value.trim();
             const newTotal = editingSaleDraftItems.reduce((s, i) => s + (Number(i.price) * Number(i.qty)), 0);
 
             openConfirmModal({
                 title: 'ยืนยันการแก้ไขบิลขาย',
-                message: `ต้องการบันทึกการแก้ไขรายการขายนี้ (ยอดใหม่ ${formatMoney(newTotal)} บาท) ใช่หรือไม่?`,
+                message: `ต้องการบันทึกการแก้ไขรายการขายนี้<br>วิธีชำระเงิน: ${getPaymentBadgeHtml(newPayment)} • ยอดใหม่ <b>${formatMoney(newTotal)} บาท</b> ใช่หรือไม่?`,
                 okText: 'บันทึกการแก้ไข',
                 icon: 'fa-pen-to-square',
                 onConfirm: () => {
                     const tx = state.sales.find(s => s.id === saleId);
                     if (tx) {
                         tx.date = newDate;
+                        tx.paymentMethod = newPayment;
                         tx.note = newNote;
                         tx.items = clone(editingSaleDraftItems);
                         tx.total = newTotal;
@@ -2779,6 +2730,10 @@
             ])).sort((a, b) => b - a);
 
             let totalRevenue = 0;
+            let cashTotal = 0;
+            let cashBills = 0;
+            let transferTotal = 0;
+            let transferBills = 0;
             let totalQty = 0;
             let billCount = 0;
             const memberSet = new Set();
@@ -2793,6 +2748,9 @@
                     const yBE = tx.date ? parseInt(String(tx.date).slice(0, 4), 10) + 543 : 0;
                     if (yBE !== Number(reportYearBE)) return;
                 }
+
+                const payMethod = getPaymentMethod(tx);
+                if (reportPaymentFilter !== 'all' && payMethod !== reportPaymentFilter) return;
 
                 if (reportMemberSearch) {
                     const q = reportMemberSearch.toLowerCase();
@@ -2817,11 +2775,20 @@
                 });
 
                 totalRevenue += subTotal;
+                if (payMethod === 'transfer') {
+                    transferTotal += subTotal;
+                    transferBills += 1;
+                } else {
+                    cashTotal += subTotal;
+                    cashBills += 1;
+                }
                 billCount += 1;
                 memberSet.add(tx.memberCode || tx.memberName);
-                matchedRows.push({ tx, items, subTotal });
+                matchedRows.push({ tx, items, subTotal, payMethod });
             });
 
+            const cashPct = totalRevenue > 0 ? Math.round((cashTotal / totalRevenue) * 100) : 0;
+            const transferPct = totalRevenue > 0 ? (100 - cashPct) : 0;
             const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
 
             let filterInputHtml = '';
@@ -2870,7 +2837,7 @@
                     </div>
 
                     <!-- Filter Bar -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         ${filterInputHtml}
                         <div>
                             <label class="block text-xs font-bold text-muted-theme mb-1">แยกตามประเภทสินค้า</label>
@@ -2880,30 +2847,57 @@
                             </select>
                         </div>
                         <div>
+                            <label class="block text-xs font-bold text-muted-theme mb-1">วิธีชำระเงิน</label>
+                            <select onchange="reportPaymentFilter=this.value; renderCurrentTab()" class="cute-input text-sm font-bold">
+                                <option value="all" ${reportPaymentFilter === 'all' ? 'selected' : ''}>ทั้งหมด (เงินสด + เงินโอน)</option>
+                                <option value="cash" ${reportPaymentFilter === 'cash' ? 'selected' : ''}>💵 เฉพาะเงินสด</option>
+                                <option value="transfer" ${reportPaymentFilter === 'transfer' ? 'selected' : ''}>📱 เฉพาะเงินโอน</option>
+                            </select>
+                        </div>
+                        <div>
                             <label class="block text-xs font-bold text-muted-theme mb-1">ค้นหาสมาชิกหรือผู้ขาย</label>
                             <input type="text" value="${escapeHtml(reportMemberSearch)}" oninput="reportMemberSearch=this.value; renderCurrentTab()" placeholder="รหัส/ชื่อสมาชิก/ผู้ขาย..." class="cute-input text-sm">
                         </div>
                     </div>
 
-                    <!-- Stats Summary -->
+                    <!-- Stats Summary (Combined + Cash + Transfer) -->
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                         <div class="p-4 rounded-2xl bg-soft-theme/60 border-2 border-soft-theme">
-                            <div class="text-xs font-bold text-muted-theme">รายรับรวมทั้งหมด</div>
+                            <div class="text-xs font-bold text-muted-theme">รายรับรวม (เงินสด + เงินโอน)</div>
                             <div class="font-cute text-2xl sm:text-3xl font-bold text-primary-theme mt-1">${formatMoney(totalRevenue)} ฿</div>
+                            <div class="text-[11px] text-muted-theme mt-0.5">${billCount} บิล • ${formatMoney(totalQty)} ชิ้น</div>
                         </div>
-                        <div class="p-4 rounded-2xl bg-white border-2 border-soft-theme">
-                            <div class="text-xs font-bold text-muted-theme">จำนวนบิล</div>
-                            <div class="font-cute text-2xl font-bold mt-1">${billCount} บิล</div>
+                        <div class="p-4 rounded-2xl bg-emerald-50/70 border-2 border-emerald-200">
+                            <div class="text-xs font-bold text-emerald-700">💵 รวมเงินสด</div>
+                            <div class="font-cute text-2xl sm:text-3xl font-bold text-emerald-700 mt-1">${formatMoney(cashTotal)} ฿</div>
+                            <div class="text-[11px] text-emerald-700/80 font-medium mt-0.5">${cashBills} บิล (${cashPct}%)</div>
                         </div>
-                        <div class="p-4 rounded-2xl bg-white border-2 border-soft-theme">
-                            <div class="text-xs font-bold text-muted-theme">จำนวนสินค้าที่ขาย</div>
-                            <div class="font-cute text-2xl font-bold mt-1">${formatMoney(totalQty)} ชิ้น</div>
+                        <div class="p-4 rounded-2xl bg-sky-50/70 border-2 border-sky-200">
+                            <div class="text-xs font-bold text-sky-700">📱 รวมเงินโอน</div>
+                            <div class="font-cute text-2xl sm:text-3xl font-bold text-sky-700 mt-1">${formatMoney(transferTotal)} ฿</div>
+                            <div class="text-[11px] text-sky-700/80 font-medium mt-0.5">${transferBills} บิล (${transferPct}%)</div>
                         </div>
                         <div class="p-4 rounded-2xl bg-white border-2 border-soft-theme">
                             <div class="text-xs font-bold text-muted-theme">สมาชิกที่มาซื้อ</div>
-                            <div class="font-cute text-2xl font-bold mt-1">${memberSet.size} คน</div>
+                            <div class="font-cute text-2xl sm:text-3xl font-bold mt-1">${memberSet.size} คน</div>
+                            <div class="text-[11px] text-muted-theme mt-0.5">จำนวนขาย ${formatMoney(totalQty)} ชิ้น</div>
                         </div>
                     </div>
+
+                    <!-- Payment Method Ratio Bar -->
+                    ${totalRevenue > 0 ? `
+                        <div class="p-4 rounded-2xl bg-white border-2 border-soft-theme space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                                <span class="text-emerald-700">💵 เงินสด ${formatMoney(cashTotal)} ฿ (${cashPct}%)</span>
+                                <span class="text-primary-theme">รวมทั้งหมด ${formatMoney(totalRevenue)} ฿</span>
+                                <span class="text-sky-700">📱 เงินโอน ${formatMoney(transferTotal)} ฿ (${transferPct}%)</span>
+                            </div>
+                            <div class="w-full h-3.5 rounded-full bg-slate-100 overflow-hidden flex">
+                                <div class="h-full bg-emerald-400 transition-all" style="width:${cashPct}%"></div>
+                                <div class="h-full bg-sky-400 transition-all" style="width:${transferPct}%"></div>
+                            </div>
+                        </div>
+                    ` : ''}
 
                     <!-- Category Bar Breakdown -->
                     <div class="p-4 rounded-2xl bg-soft-theme/30 border border-soft-theme space-y-3">
@@ -2934,6 +2928,7 @@
                                     <th class="p-3 rounded-l-xl font-bold">วันที่/เวลา</th>
                                     <th class="p-3 font-bold">สมาชิก</th>
                                     <th class="p-3 font-bold">สินค้าที่ซื้อ (แยกประเภท)</th>
+                                    <th class="p-3 font-bold text-center">วิธีชำระ</th>
                                     <th class="p-3 font-bold">ผู้ขาย</th>
                                     <th class="p-3 font-bold text-right">รวมเงิน</th>
                                     <th class="p-3 rounded-r-xl font-bold text-center">จัดการ</th>
@@ -2941,8 +2936,8 @@
                             </thead>
                             <tbody class="divide-y divide-pink-100">
                                 ${matchedRows.length === 0
-                                    ? '<tr><td colspan="6" class="py-10 text-center text-muted-theme">ไม่พบรายการขายในช่วงที่เลือก</td></tr>'
-                                    : matchedRows.map(({ tx, items, subTotal }) => `
+                                    ? '<tr><td colspan="7" class="py-10 text-center text-muted-theme">ไม่พบรายการขายในช่วงที่เลือก</td></tr>'
+                                    : matchedRows.map(({ tx, items, subTotal, payMethod }) => `
                                         <tr class="hover:bg-soft-theme/20">
                                             <td class="p-3 whitespace-nowrap">
                                                 <div class="font-bold text-xs">${formatThaiDate(tx.date)}</div>
@@ -2957,6 +2952,7 @@
                                                     ${items.map(it => `<div class="text-xs">• <b>${escapeHtml(it.name)}</b> <span class="px-1.5 py-0.5 rounded-full bg-soft-theme text-primary-theme text-[10px] font-bold">${escapeHtml(it.categoryName)}</span> x${it.qty}</div>`).join('')}
                                                 </div>
                                             </td>
+                                            <td class="p-3 text-center whitespace-nowrap">${getPaymentBadgeHtml(payMethod)}</td>
                                             <td class="p-3 text-xs font-medium">${escapeHtml(tx.sellerName || tx.sellerUsername)}</td>
                                             <td class="p-3 text-right font-cute font-bold text-primary-theme whitespace-nowrap">${formatMoney(subTotal)} ฿</td>
                                             <td class="p-3 text-center whitespace-nowrap">
@@ -3102,7 +3098,7 @@
                             target.updatedAt = now;
                         }
                     } else {
-                        state.products.push({ id: generateId('prd'), name, categoryId, price, emoji, updatedAt: now, stockLogs: [] });
+                        state.members.push({ id: generateId('mem'), code, name, dorm, updatedAt: now });
                     }
                     saveState();
                     closeFormModal();
@@ -3671,7 +3667,7 @@
                         const target = state.products.find(p => p.id === prodId);
                         if (target) { target.name = name; target.categoryId = categoryId; target.price = price; target.emoji = emoji; target.updatedAt = now; }
                     } else {
-                        state.products.push({ id: generateId('prd'), name, categoryId, price, emoji, updatedAt: now });
+                        state.products.push({ id: generateId('prd'), name, categoryId, price, emoji, updatedAt: now, stockLogs: [] });
                     }
                     saveState();
                     closeFormModal();
@@ -4122,8 +4118,9 @@
         window.exportSalesCSV = function() {
             if (!isSuperAdmin()) return;
             const allSales = getAllCombinedSales();
-            const rows = ['\uFEFFวันที่,ภาคเรียน,รหัสสมาชิก,ชื่อสมาชิก,หอพัก,ชื่อสินค้า,ประเภทสินค้า,ราคา,จำนวน,รวม(บาท),ผู้ขาย,หมายเหตุ'];
+            const rows = ['\uFEFFวันที่,ภาคเรียน,รหัสสมาชิก,ชื่อสมาชิก,หอพัก,ชื่อสินค้า,ประเภทสินค้า,ราคา,จำนวน,รวม(บาท),วิธีชำระเงิน,ผู้ขาย,หมายเหตุ'];
             allSales.forEach(tx => {
+                const payLabel = getPaymentLabel(getPaymentMethod(tx));
                 (tx.items || []).forEach(it => {
                     const line = [
                         tx.date || '',
@@ -4136,6 +4133,7 @@
                         Number(it.price || 0),
                         Number(it.qty || 0),
                         Number(it.price || 0) * Number(it.qty || 0),
+                        payLabel,
                         `"${String(tx.sellerName || tx.sellerUsername || '').replace(/"/g, '""')}"`,
                         `"${String(tx.note || '').replace(/"/g, '""')}"`
                     ];
